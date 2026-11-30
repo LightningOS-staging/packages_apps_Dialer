@@ -3,7 +3,7 @@
      SPDX-FileCopyrightText: 2026 LightningOS
      SPDX-License-Identifier: Apache-2.0
 -->
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
   <string name="call_recording_auto_key" translatable="false">call_recording_auto</string>
   <string name="call_recording_auto_title">Record calls automatically</string>
   <string name="call_recording_auto_off">Off</string>
@@ -20,4 +20,19 @@
     <item>unknown</item>
   </string-array>
   <string name="incall_recording_chip">REC</string>
+  <string name="recordings_title">Recordings</string>
+  <string name="recordings_menu">Call recordings</string>
+  <string name="recordings_settings_summary">Play, share or delete recorded calls</string>
+  <string name="recordings_navigate_up">Navigate up</string>
+  <string name="recordings_empty">Recorded calls will show up here</string>
+  <string name="recordings_play">Play</string>
+  <string name="recordings_pause">Pause</string>
+  <string name="recordings_share">Share</string>
+  <string name="recordings_delete">Delete</string>
+  <string name="recordings_delete_confirm">Delete this recording?</string>
+  <string name="recordings_delete_failed">Couldn\'t delete the recording</string>
+  <string name="recordings_play_failed">Couldn\'t play the recording</string>
+  <string name="recordings_item_details"><xliff:g id="date">%1$s</xliff:g> · <xliff:g id="duration">%2$s</xliff:g></string>
+  <string name="recordings_position"><xliff:g id="position">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
+  <string name="recordings_speed"><xliff:g id="speed">%1$s</xliff:g>×</string>
 </resources>

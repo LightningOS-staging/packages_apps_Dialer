@@ -160,6 +160,13 @@
             android:theme="@style/TransparentTheme" />
 
         <activity
+            android:name="com.android.dialer.callrecord.library.CallRecordingsActivity"
+            android:exported="false"
+            android:label="@string/recordings_title"
+            android:parentActivityName="com.android.dialer.main.impl.MainActivity"
+            android:theme="@style/Dialer.ThemeBase.NoActionBar" />
+
+        <activity
             android:name="com.android.dialer.app.settings.DialerSettingsActivity"
             android:exported="true"
             android:label="@string/dialer_settings_label"

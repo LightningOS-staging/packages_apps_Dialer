@@ -138,6 +138,38 @@ public class CallRecordingDataStore {
     return resultList;
   }
 
+  public List<CallRecording> getAllRecordings() {
+    List<CallRecording> resultList = new ArrayList<>();
+    final String query = "SELECT " +
+        CallRecordingsContract.CallRecording.COLUMN_NAME_PHONE_NUMBER + "," +
+        CallRecordingsContract.CallRecording.COLUMN_NAME_CALL_DATE + "," +
+        CallRecordingsContract.CallRecording.COLUMN_NAME_RECORDING_FILENAME + "," +
+        CallRecordingsContract.CallRecording.COLUMN_NAME_CREATION_DATE + "," +
+        CallRecordingsContract.CallRecording.COLUMN_NAME_MEDIA_ID +
+        " FROM " + CallRecordingsContract.CallRecording.TABLE_NAME +
+        " WHERE " + CallRecordingsContract.CallRecording.COLUMN_NAME_MEDIA_ID + " != 0" +
+        " ORDER BY " + CallRecordingsContract.CallRecording.COLUMN_NAME_CREATION_DATE + " DESC";
+    try (Cursor cursor = mDatabase.rawQuery(query, null)) {
+      while (cursor.moveToNext()) {
+        resultList.add(new CallRecording(cursor.getString(0), cursor.getLong(1),
+            cursor.getString(2), cursor.getLong(3), cursor.getLong(4)));
+      }
+    } catch (SQLiteException e) {
+      Log.w(TAG, "Failed to fetch all recordings", e);
+    }
+    return resultList;
+  }
+
+  public void deleteRecording(long mediaId) {
+    try {
+      mDatabase.delete(CallRecordingsContract.CallRecording.TABLE_NAME,
+          CallRecordingsContract.CallRecording.COLUMN_NAME_MEDIA_ID + " = ?",
+          new String[] { String.valueOf(mediaId) });
+    } catch (SQLiteException e) {
+      Log.w(TAG, "Failed to delete recording " + mediaId, e);
+    }
+  }
+
   public SparseArray<CallRecording> getUnmigratedRecordingData() {
     final String query = "SELECT " +
         CallRecordingsContract.CallRecording._ID + "," +
