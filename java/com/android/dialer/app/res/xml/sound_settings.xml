@@ -75,6 +75,12 @@
             android:summary="@string/incall_vibrate_45_summary"
             android:title="@string/incall_vibrate_45_title" />
 
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="flip_to_silence"
+            android:summary="@string/flip_to_silence_summary"
+            android:title="@string/flip_to_silence_title" />
+
     </PreferenceCategory>
 
     <PreferenceCategory

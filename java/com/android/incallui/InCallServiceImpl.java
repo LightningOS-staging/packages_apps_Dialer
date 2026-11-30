@@ -95,6 +95,7 @@ public class InCallServiceImpl extends InCallService {
     InCallPresenter.getInstance().maybeStartRevealAnimation(intent);
     TelecomAdapter.getInstance().setInCallService(this);
     CallRecorder.getInstance().setUp(context);
+    FlipToSilenceController.getInstance().setUp(context);
 
     IBinder iBinder = super.onBind(intent);
     Trace.endSection();
@@ -118,6 +119,7 @@ public class InCallServiceImpl extends InCallService {
     Log.v(this, "tearDown");
     // Tear down the InCall system
     InCallPresenter.getInstance().tearDown();
+    FlipToSilenceController.getInstance().tearDown();
     TelecomAdapter.getInstance().clearInCallService();
     Trace.endSection();
   }

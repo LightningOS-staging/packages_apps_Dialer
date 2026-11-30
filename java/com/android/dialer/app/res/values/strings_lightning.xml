@@ -83,4 +83,6 @@
     <item>pill</item>
     <item>squircle</item>
   </string-array>
+  <string name="flip_to_silence_title">Flip to silence</string>
+  <string name="flip_to_silence_summary">Turn the phone face down to silence an incoming call</string>
 </resources>
