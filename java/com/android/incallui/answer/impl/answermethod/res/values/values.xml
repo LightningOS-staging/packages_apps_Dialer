@@ -16,8 +16,8 @@
   -->
 
 <resources>
-  <color name="call_hangup_background">#DF0000</color>
-  <color name="call_accept_background">#00C853</color>
-  <color name="incoming_answer_icon">#00C853</color>
+  <color name="call_hangup_background">@color/expressive_hang_up</color>
+  <color name="call_accept_background">@color/expressive_call_accent</color>
+  <color name="incoming_answer_icon">@color/expressive_call_on_accent</color>
   <bool name="two_button_show_button_labels">false</bool>
 </resources>

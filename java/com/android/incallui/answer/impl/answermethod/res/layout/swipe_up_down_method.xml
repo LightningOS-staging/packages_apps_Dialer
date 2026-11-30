@@ -86,9 +86,8 @@
           android:background="@drawable/circular_background"
           android:contentDescription="@null"
           android:duplicateParentState="true"
-          android:elevation="8dp"
           android:focusable="false"
-          android:stateListAnimator="@animator/activated_button_elevation"/>
+          android:outlineProvider="none"/>
 
       <ImageView
           android:id="@+id/incoming_call_puck_icon"
@@ -101,11 +100,11 @@
           android:focusable="false"
           android:outlineProvider="none"
           android:src="@drawable/quantum_ic_call_vd_theme_24"
-          android:tint="@color/dialer_call_green"
+          android:tint="@color/incoming_answer_icon"
           android:tintMode="src_atop"
           tools:outlineProvider="background"
           tools:ignore="UseAppTint"
-          app:tint="@color/dialer_call_green" />
+          app:tint="@color/incoming_answer_icon" />
 
     </FrameLayout>
     <TextView
