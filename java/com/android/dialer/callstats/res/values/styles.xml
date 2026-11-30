@@ -16,21 +16,21 @@
 
 <resources>
   <style name="CallStatsBarStyle">
-    <item name="android:layout_height">4dp</item>
-    <item name="android:layout_marginTop">6dp</item>
-    <item name="android:layout_marginBottom">6dp</item>
+    <item name="android:layout_height">8dp</item>
+    <item name="android:layout_marginTop">8dp</item>
+    <item name="android:layout_marginBottom">8dp</item>
     <item name="android:orientation">horizontal</item>
-    <item name="backgroundColor">@color/call_stats_bar_background</item>
-    <item name="blueColor">@color/answered_incoming_call</item>
-    <item name="greenColor">@color/answered_outgoing_call</item>
-    <item name="redColor">@color/missed_call</item>
-    <item name="orangeColor">@color/blocked_call</item>
+    <item name="backgroundColor">@color/expressive_stats_track</item>
+    <item name="blueColor">@color/expressive_stats_incoming</item>
+    <item name="greenColor">@color/expressive_stats_outgoing</item>
+    <item name="redColor">@color/expressive_error</item>
+    <item name="orangeColor">@color/expressive_stats_blocked</item>
   </style>
 
   <style name="CallStatsDetailBarStyle" parent="CallStatsBarStyle">
-    <item name="android:layout_height">6dp</item>
-    <item name="android:layout_marginTop">8dp</item>
-    <item name="android:layout_marginBottom">8dp</item>
+    <item name="android:layout_height">12dp</item>
+    <item name="android:layout_marginTop">10dp</item>
+    <item name="android:layout_marginBottom">10dp</item>
   </style>
 
   <!-- equals MD3 TitleMedium style -->

@@ -52,4 +52,9 @@
   <color name="expressive_call_recording">#FFFF6B5E</color>
   <color name="expressive_call_recording_container">#33FF6B5E</color>
   <color name="expressive_call_recording_stroke">#59FF6B5E</color>
+
+  <color name="expressive_stats_incoming">@android:color/system_accent1_500</color>
+  <color name="expressive_stats_outgoing">@android:color/system_accent3_400</color>
+  <color name="expressive_stats_blocked">@android:color/system_neutral2_400</color>
+  <color name="expressive_stats_track">#1F000000</color>
 </resources>

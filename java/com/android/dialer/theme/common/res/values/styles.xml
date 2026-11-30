@@ -40,6 +40,7 @@
 
   <style name="CallStatsCardStyle" parent="CallLogCardStyle">
     <item name="android:layout_margin">0dp</item>
-    <item name="cardBackgroundColor">@color/cardBackgroundColor</item>
+    <item name="cardCornerRadius">@dimen/expressive_glass_radius</item>
+    <item name="cardBackgroundColor">@color/expressive_glass_strong</item>
   </style>
 </resources>

@@ -36,4 +36,9 @@
   <color name="expressive_blob_primary">@android:color/system_accent1_800</color>
   <color name="expressive_blob_secondary">@android:color/system_accent2_800</color>
   <color name="expressive_blob_tertiary">@android:color/system_accent3_800</color>
+
+  <color name="expressive_stats_incoming">@android:color/system_accent1_300</color>
+  <color name="expressive_stats_outgoing">@android:color/system_accent3_300</color>
+  <color name="expressive_stats_blocked">@android:color/system_neutral2_500</color>
+  <color name="expressive_stats_track">#24FFFFFF</color>
 </resources>
