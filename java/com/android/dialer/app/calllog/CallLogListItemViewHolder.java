@@ -410,6 +410,15 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
     }
   }
 
+  View getSwipeView() {
+    return rowContentView;
+  }
+
+  boolean canSwipe() {
+    return TextUtils.isEmpty(voicemailUri)
+        && PhoneNumberHelper.canPlaceCallsTo(number, numberPresentation);
+  }
+
   private void updatePrimaryActionButton(boolean isExpanded) {
 
     if (nameOrNumber == null) {

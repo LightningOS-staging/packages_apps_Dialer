@@ -52,6 +52,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -355,6 +356,8 @@ public class CallLogFragment extends Fragment
     filterAllView = view.findViewById(R.id.call_log_filter_all);
     filterMissedView = view.findViewById(R.id.call_log_filter_missed);
     missedCard = view.findViewById(R.id.call_log_missed_card);
+    new ItemTouchHelper(new CallLogSwipeCallback(view.getContext()))
+        .attachToRecyclerView(recyclerView);
     filterRecordedView = view.findViewById(R.id.call_log_filter_recorded);
     filterSpamView = view.findViewById(R.id.call_log_filter_spam);
     filterAllView.setOnClickListener(
