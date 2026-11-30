@@ -17,8 +17,13 @@
 
 package com.android.dialer.dialpadview;
 
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.graphics.RectF;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.AttributeSet;
@@ -28,7 +33,10 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction;
+import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
+
+import com.android.dialer.R;
 
 /**
  * Custom class for dialpad buttons.
@@ -64,14 +72,68 @@ public class DialpadKeyButton extends FrameLayout {
 
   private OnPressedListener onPressedListener;
 
+  private final ArgbEvaluator colorEvaluator = new ArgbEvaluator();
+  private GradientDrawable keyShape;
+  private RippleDrawable keyBackground;
+  private ValueAnimator pressAnimator;
+  private float pressProgress;
+  private float restRadius;
+  private float pressedRadius;
+  private int restColor;
+  private int pressedColor;
+
   public DialpadKeyButton(Context context, AttributeSet attrs) {
     super(context, attrs);
     initForAccessibility(context);
+    initKeyBackground(context);
   }
 
   public DialpadKeyButton(Context context, AttributeSet attrs, int defStyle) {
     super(context, attrs, defStyle);
     initForAccessibility(context);
+    initKeyBackground(context);
+  }
+
+  private void initKeyBackground(Context context) {
+    float density = context.getResources().getDisplayMetrics().density;
+    restColor = context.getColor(R.color.expressive_glass);
+    pressedColor = context.getColor(R.color.expressive_primary_container);
+    pressedRadius = 20 * density;
+    keyShape = new GradientDrawable();
+    keyShape.setColor(restColor);
+    keyShape.setStroke(
+        Math.max(1, Math.round(density)), context.getColor(R.color.expressive_glass_stroke));
+    keyBackground =
+        new RippleDrawable(
+            ColorStateList.valueOf(context.getColor(R.color.expressive_glass_pressed)),
+            keyShape,
+            null);
+    setBackground(keyBackground);
+  }
+
+  private void animatePress(boolean pressed) {
+    float target = pressed ? 1f : 0f;
+    if (pressAnimator != null) {
+      pressAnimator.cancel();
+    }
+    pressAnimator = ValueAnimator.ofFloat(pressProgress, target);
+    pressAnimator.setDuration(pressed ? 120 : 420);
+    pressAnimator.setInterpolator(
+        pressed
+            ? new PathInterpolator(0.2f, 0f, 0f, 1f)
+            : new PathInterpolator(0.34f, 1.56f, 0.64f, 1f));
+    pressAnimator.addUpdateListener(
+        animation -> {
+          pressProgress = (float) animation.getAnimatedValue();
+          applyPressProgress();
+        });
+    pressAnimator.start();
+  }
+
+  private void applyPressProgress() {
+    float progress = Math.max(0f, Math.min(1f, pressProgress));
+    keyShape.setCornerRadius(Math.max(0f, restRadius + (pressedRadius - restRadius) * pressProgress));
+    keyShape.setColor((int) colorEvaluator.evaluate(progress, restColor, pressedColor));
   }
 
   public void setOnPressedListener(OnPressedListener onPressedListener) {
@@ -89,7 +151,11 @@ public class DialpadKeyButton extends FrameLayout {
 
   @Override
   public void setPressed(boolean pressed) {
+    boolean changed = pressed != isPressed();
     super.setPressed(pressed);
+    if (changed && keyShape != null) {
+      animatePress(pressed);
+    }
     if (onPressedListener != null) {
       onPressedListener.onPressed(this, pressed);
     }
@@ -103,6 +169,15 @@ public class DialpadKeyButton extends FrameLayout {
     hoverBounds.right = w - getPaddingRight();
     hoverBounds.top = getPaddingTop();
     hoverBounds.bottom = h - getPaddingBottom();
+
+    float density = getResources().getDisplayMetrics().density;
+    int insetY = Math.round(3 * density);
+    int keyHeight = Math.max(0, h - insetY * 2);
+    int keyWidth = (int) Math.min(w - 4 * density, keyHeight * 1.35f);
+    int insetX = Math.max(0, (w - keyWidth) / 2);
+    keyBackground.setLayerInset(0, insetX, insetY, insetX, insetY);
+    restRadius = keyHeight / 2f;
+    applyPressProgress();
   }
 
   @Override
