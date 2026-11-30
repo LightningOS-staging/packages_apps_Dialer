@@ -24,6 +24,7 @@ import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -47,6 +48,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.dialer.R;
 import com.android.dialer.callrecord.impl.CallRecorderService;
+import com.android.incallui.call.CallRecorder;
 import com.android.dialer.util.SettingsUtil;
 
 public class SoundSettingsFragment extends PreferenceFragmentCompat
@@ -92,6 +94,16 @@ public class SoundSettingsFragment extends PreferenceFragmentCompat
   private SwitchPreferenceCompat playDtmfTone;
   private ListPreference dtmfToneLength;
   private SwitchPreferenceCompat enableDndInCall;
+  private ListPreference autoRecord;
+  @Nullable private String pendingAutoRecordMode;
+
+  private final ActivityResultLauncher<String> recordPermissionRequest = registerForActivityResult(
+          new ActivityResultContracts.RequestPermission(), granted -> {
+            if (granted && pendingAutoRecordMode != null && autoRecord != null) {
+              autoRecord.setValue(pendingAutoRecordMode);
+            }
+            pendingAutoRecordMode = null;
+          });
 
   private NotificationManager notificationManager;
 
@@ -161,6 +173,9 @@ public class SoundSettingsFragment extends PreferenceFragmentCompat
     if (!CallRecorderService.isEnabled(getActivity())) {
       getPreferenceScreen().removePreference(
               findPreference(context.getString(R.string.call_recording_category_key)));
+    } else {
+      autoRecord = findPreference(context.getString(R.string.call_recording_auto_key));
+      autoRecord.setOnPreferenceChangeListener(this);
     }
     notificationManager = context.getSystemService(NotificationManager.class);
   }
@@ -211,6 +226,18 @@ public class SoundSettingsFragment extends PreferenceFragmentCompat
       int index = dtmfToneLength.findIndexOfValue((String) objValue);
       Settings.System.putInt(
           getActivity().getContentResolver(), Settings.System.DTMF_TONE_TYPE_WHEN_DIALING, index);
+    } else if (preference == autoRecord) {
+      String mode = (String) objValue;
+      if (CallRecorder.AUTO_RECORD_OFF.equals(mode)) {
+        return true;
+      }
+      new AlertDialog.Builder(getContext())
+          .setTitle(R.string.recording_warning_title)
+          .setMessage(R.string.recording_warning_text)
+          .setPositiveButton(android.R.string.ok, (dialog, which) -> enableAutoRecord(mode))
+          .setNegativeButton(android.R.string.cancel, null)
+          .show();
+      return false;
     } else if (preference == enableDndInCall) {
       boolean newValue = (Boolean) objValue;
       if (newValue && !notificationManager.isNotificationPolicyAccessGranted()) {
@@ -229,6 +256,16 @@ public class SoundSettingsFragment extends PreferenceFragmentCompat
       }
     }
     return true;
+  }
+
+  private void enableAutoRecord(String mode) {
+    if (requireContext().checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+        == PackageManager.PERMISSION_GRANTED) {
+      autoRecord.setValue(mode);
+    } else {
+      pendingAutoRecordMode = mode;
+      recordPermissionRequest.launch(android.Manifest.permission.RECORD_AUDIO);
+    }
   }
 
   /** Click listener for toggle events. */

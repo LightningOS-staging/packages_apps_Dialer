@@ -21,11 +21,16 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.XmlResourceParser;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.RemoteException;
+import android.provider.ContactsContract.PhoneLookup;
 import android.text.TextUtils;
 import android.util.Log;
 import android.widget.Toast;
@@ -46,6 +51,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * InCall UI's interface to the call recorder
@@ -59,6 +66,10 @@ public class CallRecorder implements CallList.Listener {
   public static final String[] REQUIRED_PERMISSIONS = new String[] {
     android.Manifest.permission.RECORD_AUDIO
   };
+  public static final String AUTO_RECORD_OFF = "off";
+  public static final String AUTO_RECORD_ALL = "all";
+  public static final String AUTO_RECORD_UNKNOWN = "unknown";
+
   private static final HashMap<String, Boolean> RECORD_ALLOWED_STATE_BY_COUNTRY = new HashMap<>();
 
   private static CallRecorder instance = null;
@@ -67,12 +78,15 @@ public class CallRecorder implements CallList.Listener {
   private ICallRecorderService service = null;
 
   private final HashSet<RecordingProgressListener> progressListeners = new HashSet<>();
+  private final HashSet<String> autoRecordHandledCalls = new HashSet<>();
+  private final ExecutorService lookupExecutor = Executors.newSingleThreadExecutor();
   private final Handler handler = new Handler(Looper.getMainLooper());
 
   private final ServiceConnection connection = new ServiceConnection() {
     @Override
     public void onServiceConnected(ComponentName name, IBinder service) {
       CallRecorder.this.service = ICallRecorderService.Stub.asInterface(service);
+      maybeStartAutoRecording();
     }
 
     @Override
@@ -123,6 +137,7 @@ public class CallRecorder implements CallList.Listener {
   }
 
   private void uninitialize() {
+    autoRecordHandledCalls.clear();
     if (initialized) {
       context.unbindService(connection);
       initialized = false;
@@ -224,6 +239,7 @@ public class CallRecorder implements CallList.Listener {
       // we'll come here if this is the first active call
       initialize();
     } else {
+      maybeStartAutoRecording();
       // we can come down this branch to resume a call that was on hold
       CallRecording active = getActiveRecording();
       if (active != null) {
@@ -266,6 +282,76 @@ public class CallRecorder implements CallList.Listener {
 
   @Override
   public void onInternationalCallOnWifi(DialerCall call) {}
+
+  private void maybeStartAutoRecording() {
+    if (service == null || isRecording()) {
+      return;
+    }
+    final DialerCall call = CallList.getInstance().getActiveCall();
+    if (call == null || call.getState() != DialerCallState.ACTIVE
+        || call.isConferenceCall() || call.isVideoCall() || call.isEmergencyCall()
+        || TextUtils.isEmpty(call.getNumber())) {
+      return;
+    }
+    if (!autoRecordHandledCalls.add(call.getId())) {
+      return;
+    }
+    String mode = getAutoRecordMode();
+    if (AUTO_RECORD_OFF.equals(mode) || !canRecordInCurrentCountry()
+        || !isAutoRecordingAllowed()) {
+      return;
+    }
+    final String number = call.getNumber();
+    final long creationTime = call.getCreationTimeMillis();
+    if (AUTO_RECORD_UNKNOWN.equals(mode)) {
+      lookupExecutor.execute(() -> {
+        boolean known = isContactNumber(number);
+        handler.post(() -> {
+          if (!known) {
+            startAutoRecording(call, number, creationTime);
+          }
+        });
+      });
+    } else {
+      startAutoRecording(call, number, creationTime);
+    }
+  }
+
+  private void startAutoRecording(DialerCall call, String number, long creationTime) {
+    if (service == null || isRecording()
+        || CallList.getInstance().getActiveCall() != call) {
+      return;
+    }
+    startRecording(number, creationTime);
+  }
+
+  private String getAutoRecordMode() {
+    Context storageContext = context.createDeviceProtectedStorageContext();
+    SharedPreferences prefs = storageContext.getSharedPreferences(
+        context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+    return prefs.getString(
+        context.getString(R.string.call_recording_auto_key), AUTO_RECORD_OFF);
+  }
+
+  private boolean isAutoRecordingAllowed() {
+    for (String permission : REQUIRED_PERMISSIONS) {
+      if (context.checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private boolean isContactNumber(String number) {
+    Uri uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number));
+    try (Cursor cursor = context.getContentResolver()
+        .query(uri, new String[] {PhoneLookup._ID}, null, null, null)) {
+      return cursor != null && cursor.moveToFirst();
+    } catch (RuntimeException e) {
+      Log.w(TAG, "Contact lookup failed", e);
+      return false;
+    }
+  }
 
   // allow clients to listen for recording progress updates
   public interface RecordingProgressListener {

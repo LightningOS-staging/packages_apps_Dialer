@@ -91,6 +91,15 @@
             android:title="@string/call_recording_format"
             app:iconSpaceReserved="false" />
 
+        <ListPreference
+            android:defaultValue="off"
+            android:entries="@array/call_recording_auto_entries"
+            android:entryValues="@array/call_recording_auto_values"
+            android:key="@string/call_recording_auto_key"
+            android:summary="%s"
+            android:title="@string/call_recording_auto_title"
+            app:iconSpaceReserved="false" />
+
     </PreferenceCategory>
 
 </PreferenceScreen>

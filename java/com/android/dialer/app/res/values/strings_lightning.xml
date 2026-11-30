@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+  <string name="call_recording_auto_key" translatable="false">call_recording_auto</string>
+  <string name="call_recording_auto_title">Record calls automatically</string>
+  <string name="call_recording_auto_off">Off</string>
+  <string name="call_recording_auto_all">All calls</string>
+  <string name="call_recording_auto_unknown">Calls from numbers not in contacts</string>
+  <string-array name="call_recording_auto_entries" translatable="false">
+    <item>@string/call_recording_auto_off</item>
+    <item>@string/call_recording_auto_all</item>
+    <item>@string/call_recording_auto_unknown</item>
+  </string-array>
+  <string-array name="call_recording_auto_values" translatable="false">
+    <item>off</item>
+    <item>all</item>
+    <item>unknown</item>
+  </string-array>
+</resources>
