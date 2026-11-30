@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+  <dimen name="expressive_glass_radius">26dp</dimen>
+  <dimen name="expressive_glass_radius_large">32dp</dimen>
+  <dimen name="expressive_pill_radius">100dp</dimen>
+  <dimen name="expressive_squircle_radius">16dp</dimen>
+  <dimen name="expressive_row_outer_radius">26dp</dimen>
+  <dimen name="expressive_row_inner_radius">8dp</dimen>
+  <dimen name="expressive_row_gap">3dp</dimen>
+  <dimen name="expressive_screen_margin">16dp</dimen>
+  <dimen name="expressive_title_text_size">52sp</dimen>
+  <dimen name="expressive_section_text_size">13sp</dimen>
+  <dimen name="expressive_backdrop_blur_radius">48dp</dimen>
+</resources>
