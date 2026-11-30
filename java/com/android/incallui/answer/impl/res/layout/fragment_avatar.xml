@@ -16,10 +16,16 @@
   -->
 
 
-<ImageView
+<com.android.dialer.widget.ExpressiveShapeLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
-  android:id="@id/contactgrid_avatar"
-  android:layout_width="@dimen/answer_avatar_size"
-  android:layout_height="@dimen/answer_avatar_size"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:layout_width="wrap_content"
+  android:layout_height="wrap_content"
   android:layout_gravity="center"
-  android:elevation="@dimen/answer_data_elevation"/>
+  app:expressiveShape="sunny">
+
+  <ImageView
+    android:id="@id/contactgrid_avatar"
+    android:layout_width="@dimen/answer_avatar_size"
+    android:layout_height="@dimen/answer_avatar_size"/>
+</com.android.dialer.widget.ExpressiveShapeLayout>
