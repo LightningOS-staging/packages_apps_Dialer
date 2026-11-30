@@ -33,15 +33,26 @@
     android:layout_marginEnd="@dimen/call_log_outer_margin"
     android:paddingTop="@dimen/call_log_day_group_padding_top"
     android:paddingBottom="@dimen/call_log_day_group_padding_bottom"
-    style="@style/Dialer.TextAppearance.OVERLINE.Ellipsize"/>
+    style="@style/Dialer.TextAppearance.OVERLINE.Ellipsize"
+    android:textSize="@dimen/expressive_section_text_size"
+    android:textStyle="bold"
+    android:letterSpacing="0.09"
+    android:textColor="@color/expressive_section_label"/>
 
   <androidx.cardview.widget.CardView
     android:id="@+id/call_log_row"
-    style="@style/CallLogCardStyle">
+    style="@style/CallLogCardStyle"
+    android:layout_margin="0dp"
+    app:cardBackgroundColor="@android:color/transparent"
+    app:cardCornerRadius="0dp">
 
     <LinearLayout
+      android:id="@+id/call_log_row_content"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/expressive_row_half_gap"
+      android:layout_marginBottom="@dimen/expressive_row_half_gap"
+      android:background="@drawable/expressive_glass_row_single"
       android:orientation="vertical">
 
       <!-- Primary area containing the contact badge and caller information -->
@@ -152,7 +163,7 @@
           android:background="?android:attr/selectableItemBackgroundBorderless"
           android:scaleType="center"
           android:visibility="gone"
-          app:tint="?colorIcon" />
+          app:tint="@color/expressive_primary" />
 
       </LinearLayout>
 

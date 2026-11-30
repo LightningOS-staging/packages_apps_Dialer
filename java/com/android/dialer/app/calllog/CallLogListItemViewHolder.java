@@ -21,14 +21,12 @@ import android.Manifest.permission;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
-import android.animation.ArgbEvaluator;
 import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.Resources;
 import android.net.Uri;
 import android.provider.BlockedNumberContract;
 import android.provider.CallLog;
@@ -113,6 +111,7 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
   public final TextView dayGroupHeader;
   /** The view containing the details for the call log row, including the action buttons. */
   public final CardView callLogEntryView;
+  private final View rowContentView;
   /** The actionable view which places a call to the number corresponding to the call log row. */
   public final ImageView primaryActionButtonView;
 
@@ -218,6 +217,8 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
   public int callbackAction;
   public int dayGroupHeaderVisibility;
   public CharSequence dayGroupHeaderText;
+  public boolean isLastInDayGroup = true;
+  private boolean expanded;
   public boolean isAttachedToWindow;
 
   public CallLogAdapter.LoadDataTaskInterface asyncTask;
@@ -264,6 +265,7 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
     this.primaryActionButtonView = primaryActionButtonView;
     this.workIconView = rootView.findViewById(R.id.work_profile_icon);
     this.checkBoxView = rootView.findViewById(R.id.quick_contact_checkbox);
+    this.rowContentView = rootView.findViewById(R.id.call_log_row_content);
 
     // Set text height to false on the TextViews so they don't have extra padding.
     phoneCallDetailsViews.nameView.setElegantTextHeight(false);
@@ -728,36 +730,27 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
   }
 
   private void animateActions(boolean shouldExpand) {
+    expanded = shouldExpand;
     boolean isExpanded = actionsView.getVisibility() == View.VISIBLE;
     if (shouldExpand == isExpanded) {
       return;
     }
-    Resources res = context.getResources();
     actionsView.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
     int currentHeight = callLogEntryView.getMeasuredHeight();
     int additionalHeight = actionsView.getMeasuredHeight();
 
     int targetHeight;
-    int colorFrom, colorTo;
     TimeInterpolator interpolator;
     int targetVisibility;
-    float targetElevation;
     if (shouldExpand) {
       targetHeight = currentHeight + additionalHeight;
-      colorFrom = res.getColor(android.R.color.transparent, context.getTheme());
-      colorTo  = res.getColor(R.color.cardBackgroundColor, context.getTheme());
       interpolator = new AccelerateDecelerateInterpolator();
       targetVisibility = View.VISIBLE;
-      targetElevation = 4f;
+      setRowBackground(R.drawable.expressive_glass_surface_strong);
     } else {
       targetHeight = currentHeight - additionalHeight;
-      colorFrom  = res.getColor(R.color.cardBackgroundColor, context.getTheme());
-      colorTo = res.getColor(android.R.color.transparent, context.getTheme());
       interpolator = new DecelerateInterpolator();
       targetVisibility = View.GONE;
-      targetElevation = 0f;
-      // need to do this before animating, otherwise the color changes are weird
-      callLogEntryView.setCardElevation(targetElevation);
     }
 
     ValueAnimator heightAnimator = ValueAnimator.ofInt(currentHeight, targetHeight);
@@ -768,19 +761,16 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
     heightAnimator.setInterpolator(interpolator);
     heightAnimator.setDuration(200);
 
-    ValueAnimator colorAnimator = ValueAnimator.ofObject(new ArgbEvaluator(), colorFrom, colorTo);
-    colorAnimator.setDuration(200);
-    colorAnimator.addUpdateListener(animator -> callLogEntryView.setCardBackgroundColor(
-            (int) animator.getAnimatedValue()));
-
     AnimatorSet animatorSet = new AnimatorSet();
-    animatorSet.playTogether(heightAnimator, colorAnimator);
+    animatorSet.playTogether(heightAnimator);
     animatorSet.addListener(new AnimatorListenerAdapter() {
       @Override
       public void onAnimationEnd(Animator animation) {
         super.onAnimationEnd(animation);
         actionsView.setVisibility(targetVisibility);
-        callLogEntryView.setCardElevation(targetElevation);
+        if (targetVisibility == View.GONE) {
+          updateRowBackground();
+        }
 
         // we need to set this so we can expand again
         ViewGroup.LayoutParams params = callLogEntryView.getLayoutParams();
@@ -789,6 +779,29 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
       }
     });
     animatorSet.start();
+  }
+
+  public void updateRowBackground() {
+    if (expanded) {
+      setRowBackground(R.drawable.expressive_glass_surface_strong);
+      return;
+    }
+    boolean first = dayGroupHeaderVisibility == View.VISIBLE;
+    if (first && isLastInDayGroup) {
+      setRowBackground(R.drawable.expressive_glass_row_single);
+    } else if (first) {
+      setRowBackground(R.drawable.expressive_glass_row_top);
+    } else if (isLastInDayGroup) {
+      setRowBackground(R.drawable.expressive_glass_row_bottom);
+    } else {
+      setRowBackground(R.drawable.expressive_glass_row_middle);
+    }
+  }
+
+  private void setRowBackground(int drawableRes) {
+    if (rowContentView != null) {
+      rowContentView.setBackgroundResource(drawableRes);
+    }
   }
 
   public void updatePhoto() {

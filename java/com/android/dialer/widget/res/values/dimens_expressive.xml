@@ -11,6 +11,7 @@
   <dimen name="expressive_row_outer_radius">26dp</dimen>
   <dimen name="expressive_row_inner_radius">8dp</dimen>
   <dimen name="expressive_row_gap">3dp</dimen>
+  <dimen name="expressive_row_half_gap">1.5dp</dimen>
   <dimen name="expressive_screen_margin">16dp</dimen>
   <dimen name="expressive_title_text_size">52sp</dimen>
   <dimen name="expressive_section_text_size">13sp</dimen>

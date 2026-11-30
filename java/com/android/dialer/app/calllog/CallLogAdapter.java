@@ -776,6 +776,7 @@ public class CallLogAdapter extends GroupingListAdapter
             } else {
               mViewHolder.dayGroupHeaderVisibility = View.GONE;
             }
+            mViewHolder.isLastInDayGroup = currentDayGroup != mDetails.nextGroup;
             render(mViewHolder, mDetails, mRowId);
           }
         });
@@ -822,6 +823,7 @@ public class CallLogAdapter extends GroupingListAdapter
     // Stash away the Ids of the calls so that we can support deleting a row in the call log.
     views.callIds = getCallIds(cursor, count);
     details.previousGroup = getPreviousDayGroup(cursor);
+    details.nextGroup = getNextDayGroup(cursor, count);
 
     // Store values used when the actions ViewStub is inflated on expansion.
     views.number = number;
@@ -1001,6 +1003,7 @@ public class CallLogAdapter extends GroupingListAdapter
     }
     views.dayGroupHeader.setVisibility(views.dayGroupHeaderVisibility);
     views.dayGroupHeader.setText(views.dayGroupHeaderText);
+    views.updateRowBackground();
   }
 
   @Override
@@ -1106,6 +1109,22 @@ public class CallLogAdapter extends GroupingListAdapter
       return CallLogGroupBuilder.DAY_GROUP_NONE;
     }
     int result = getDayGroup(cursor.getLong(CallLogQuery.ID));
+    cursor.moveToPosition(startingPosition);
+    return result;
+  }
+
+  private int getNextDayGroup(Cursor cursor, int count) {
+    int startingPosition = cursor.getPosition();
+    int result = CallLogGroupBuilder.DAY_GROUP_NONE;
+    if (cursor.moveToPosition(startingPosition + Math.max(count, 1) - 1)) {
+      while (cursor.moveToNext()) {
+        long id = cursor.getLong(CallLogQuery.ID);
+        if (!hiddenRowIds.contains(id)) {
+          result = getDayGroup(id);
+          break;
+        }
+      }
+    }
     cursor.moveToPosition(startingPosition);
     return result;
   }
