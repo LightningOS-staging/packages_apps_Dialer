@@ -159,6 +159,16 @@
             android:exported="false"
             android:theme="@style/TransparentTheme" />
 
+        <receiver
+            android:name="com.android.dialer.reminder.CallbackReminderReceiver"
+            android:directBootAware="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name="com.android.dialer.callrecord.library.CallRecordingsActivity"
             android:exported="false"

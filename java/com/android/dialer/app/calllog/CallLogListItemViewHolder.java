@@ -79,6 +79,7 @@ import com.android.dialer.phonenumbercache.CachedNumberLookupService;
 import com.android.dialer.phonenumbercache.ContactInfo;
 import com.android.dialer.phonenumbercache.PhoneNumberCache;
 import com.android.dialer.phonenumberutil.PhoneNumberHelper;
+import com.android.dialer.reminder.CallbackReminderDialog;
 import com.android.dialer.telecom.TelecomUtil;
 import com.android.dialer.util.CallUtil;
 import com.android.dialer.util.DialerUtils;
@@ -144,6 +145,7 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
   public View detailsButtonView;
   public View callWithNoteButtonView;
   public View callNoteView;
+  public View callbackReminderView;
   public View sendVoicemailButtonView;
   public final ImageView workIconView;
   public final ImageView checkBoxView;
@@ -398,6 +400,9 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
       callNoteView = actionsView.findViewById(R.id.call_note_action);
       callNoteView.setOnClickListener(this);
 
+      callbackReminderView = actionsView.findViewById(R.id.callback_reminder_action);
+      callbackReminderView.setOnClickListener(this);
+
       sendVoicemailButtonView = actionsView.findViewById(R.id.share_voicemail);
       sendVoicemailButtonView.setOnClickListener(this);
 
@@ -492,6 +497,7 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
       sendMessageView.setVisibility(View.GONE);
       callWithNoteButtonView.setVisibility(View.GONE);
       callNoteView.setVisibility(View.GONE);
+      callbackReminderView.setVisibility(View.GONE);
       blockReportView.setVisibility(View.GONE);
       blockView.setVisibility(View.GONE);
       unblockView.setVisibility(View.GONE);
@@ -518,6 +524,7 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
       sendMessageView.setVisibility(View.GONE);
       callWithNoteButtonView.setVisibility(View.GONE);
       callNoteView.setVisibility(View.GONE);
+      callbackReminderView.setVisibility(View.GONE);
       blockReportView.setVisibility(View.GONE);
       blockView.setVisibility(View.GONE);
       unblockView.setVisibility(View.GONE);
@@ -654,6 +661,8 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
     callWithNoteButtonView.setVisibility(
         supportsCallSubject && !isVoicemailNumber && info != null ? View.VISIBLE : View.GONE);
     callNoteView.setVisibility(
+        canPlaceCallToNumber && !isVoicemailNumber ? View.VISIBLE : View.GONE);
+    callbackReminderView.setVisibility(
         canPlaceCallToNumber && !isVoicemailNumber ? View.VISIBLE : View.GONE);
 
     updateBlockReportActions(canPlaceCallToNumber, isVoicemailNumber);
@@ -873,6 +882,12 @@ public final class CallLogListItemViewHolder extends RecyclerView.ViewHolder
         phoneCallDetailsViews.noteView.setVisibility(
             TextUtils.isEmpty(summary) ? View.GONE : View.VISIBLE);
       });
+      return;
+    }
+
+    if (view.getId() == R.id.callback_reminder_action) {
+      CallbackReminderDialog.show(
+          context, number, info != null && !TextUtils.isEmpty(info.name) ? info.name : null);
       return;
     }
 

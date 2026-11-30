@@ -145,6 +145,20 @@
   </LinearLayout>
 
   <LinearLayout
+    android:id="@+id/callback_reminder_action"
+    style="@style/CallLogActionStyle">
+
+    <ImageView
+      style="@style/CallLogActionIconStyle"
+      android:src="@drawable/ic_expressive_alarm"/>
+
+    <TextView
+      style="@style/CallLogActionTextStyle"
+      android:text="@string/callback_reminder_action"/>
+
+  </LinearLayout>
+
+  <LinearLayout
     android:id="@+id/report_not_spam_action"
     style="@style/CallLogActionStyle"
     android:visibility="gone">
