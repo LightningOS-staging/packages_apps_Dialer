@@ -13,6 +13,7 @@
   <dimen name="expressive_row_gap">3dp</dimen>
   <dimen name="expressive_row_half_gap">1.5dp</dimen>
   <dimen name="expressive_screen_margin">16dp</dimen>
+  <dimen name="answer_track_secondary_offset">178dp</dimen>
   <dimen name="expressive_call_button_width">136dp</dimen>
   <dimen name="expressive_title_text_size">52sp</dimen>
   <dimen name="expressive_section_text_size">13sp</dimen>

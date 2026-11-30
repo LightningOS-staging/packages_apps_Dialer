@@ -90,4 +90,7 @@
   <string name="call_details_ringtone_saved">Ringtone updated</string>
   <string name="call_details_ringtone_failed">Couldn\'t update the ringtone</string>
   <string name="voicemail_playback_speed">Playback speed</string>
+  <string name="answer_track_remind">Remind</string>
+  <string name="answer_track_silence">Silence ringer</string>
+  <string name="answer_track_instructions">Slide Answer left · slide red right to decline</string>
 </resources>
