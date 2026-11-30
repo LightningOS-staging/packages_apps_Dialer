@@ -23,7 +23,6 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
-import android.graphics.drawable.RippleDrawable;
 import android.text.Spannable;
 import android.text.TextUtils;
 import android.text.style.TtsSpan;
@@ -194,16 +193,12 @@ public class DialpadView extends LinearLayout {
         numberContentDescription = spannable;
       }
 
-      final RippleDrawable rippleBackground =
-          (RippleDrawable) getContext().getDrawable(R.drawable.btn_dialpad_key);
-      if (rippleColor != null) {
-        rippleBackground.setColor(rippleColor);
-      }
-
       numberView.setText(numberString);
       numberView.setElegantTextHeight(false);
       dialpadKey.setContentDescription(numberContentDescription);
-      dialpadKey.setBackground(rippleBackground);
+      if (rippleColor != null) {
+        dialpadKey.setRippleColor(rippleColor);
+      }
 
       TextView primaryLettersView = (TextView) dialpadKey.findViewById(R.id.dialpad_key_letters);
       TextView secondaryLettersView =

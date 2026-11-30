@@ -111,6 +111,10 @@ public class DialpadKeyButton extends FrameLayout {
     setBackground(keyBackground);
   }
 
+  public void setRippleColor(ColorStateList color) {
+    keyBackground.setColor(color);
+  }
+
   private void animatePress(boolean pressed) {
     float target = pressed ? 1f : 0f;
     if (pressAnimator != null) {
