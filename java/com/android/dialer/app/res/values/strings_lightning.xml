@@ -35,4 +35,8 @@
   <string name="recordings_item_details"><xliff:g id="date">%1$s</xliff:g> · <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="recordings_position"><xliff:g id="position">%1$s</xliff:g> / <xliff:g id="duration">%2$s</xliff:g></string>
   <string name="recordings_speed"><xliff:g id="speed">%1$s</xliff:g>×</string>
+  <string name="call_log_filter_recorded">Recorded</string>
+  <string name="call_log_filter_spam">Spam</string>
+  <string name="call_log_recorded_empty">No recorded calls</string>
+  <string name="call_log_spam_empty">No spam or blocked calls</string>
 </resources>

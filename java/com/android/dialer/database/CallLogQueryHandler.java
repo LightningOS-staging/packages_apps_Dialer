@@ -34,6 +34,8 @@ import android.provider.CallLog.Calls;
 import android.provider.VoicemailContract.Status;
 import android.provider.VoicemailContract.Voicemails;
 
+import androidx.annotation.Nullable;
+
 import com.android.contacts.common.database.NoNullCursorAsyncQueryHandler;
 import com.android.dialer.common.LogUtil;
 import com.android.dialer.phonenumbercache.CallLogQuery;
@@ -68,6 +70,8 @@ public class CallLogQueryHandler extends NoNullCursorAsyncQueryHandler {
   private static final int QUERY_MISSED_CALLS_UNREAD_COUNT_TOKEN = 59;
 
   private final int logLimit;
+  @Nullable private String extraSelection;
+  @Nullable private List<String> extraSelectionArgs;
   private final WeakReference<Listener> listener;
 
   private final Context context;
@@ -152,6 +156,11 @@ public class CallLogQueryHandler extends NoNullCursorAsyncQueryHandler {
     }
   }
 
+  public void setExtraSelection(@Nullable String selection, @Nullable List<String> args) {
+    extraSelection = selection;
+    extraSelectionArgs = args;
+  }
+
   /** Fetches the list of calls in the call log. */
   private void fetchCalls(int token, int callType, boolean newOnly, long newerThan) {
     StringBuilder where = new StringBuilder();
@@ -175,6 +184,13 @@ public class CallLogQueryHandler extends NoNullCursorAsyncQueryHandler {
     if (newerThan > 0) {
       where.append(" AND (").append(Calls.DATE).append(" > ?)");
       selectionArgs.add(Long.toString(newerThan));
+    }
+
+    if (token == QUERY_CALLLOG_TOKEN && extraSelection != null) {
+      where.append(" AND (").append(extraSelection).append(")");
+      if (extraSelectionArgs != null) {
+        selectionArgs.addAll(extraSelectionArgs);
+      }
     }
 
     if (callType == Calls.VOICEMAIL_TYPE) {

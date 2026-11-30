@@ -52,15 +52,23 @@
         android:textSize="@dimen/select_all_text_size"/>
   </LinearLayout>
 
-  <LinearLayout
+  <HorizontalScrollView
     android:id="@+id/call_log_filters"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
+    android:clipToPadding="false"
+    android:forceDarkAllowed="false"
+    android:overScrollMode="never"
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
     android:paddingBottom="10dp"
+    android:scrollbars="none"
     android:visibility="gone">
+
+  <LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
 
     <TextView
       android:id="@+id/call_log_filter_all"
@@ -86,7 +94,34 @@
       android:text="@string/call_log_missed_title"
       android:textSize="14sp"
       android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+
+    <TextView
+      android:id="@+id/call_log_filter_recorded"
+      android:layout_width="wrap_content"
+      android:layout_height="40dp"
+      android:layout_marginStart="3dp"
+      android:paddingStart="16dp"
+      android:paddingEnd="18dp"
+      android:gravity="center"
+      android:drawablePadding="6dp"
+      android:text="@string/call_log_filter_recorded"
+      android:textSize="14sp"
+      android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+
+    <TextView
+      android:id="@+id/call_log_filter_spam"
+      android:layout_width="wrap_content"
+      android:layout_height="40dp"
+      android:layout_marginStart="3dp"
+      android:paddingStart="16dp"
+      android:paddingEnd="18dp"
+      android:gravity="center"
+      android:drawablePadding="6dp"
+      android:text="@string/call_log_filter_spam"
+      android:textSize="14sp"
+      android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
   </LinearLayout>
+  </HorizontalScrollView>
 
   <FrameLayout
     android:id="@+id/modal_message_container"

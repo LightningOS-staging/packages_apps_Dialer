@@ -61,6 +61,8 @@ import com.android.dialer.app.contactinfo.ContactInfoCache.OnContactInfoChangedL
 import com.android.dialer.app.contactinfo.ExpirableCacheHeadlessFragment;
 import com.android.dialer.app.voicemail.VoicemailPlaybackPresenter;
 import com.android.dialer.blocking.FilteredNumberAsyncQueryHandler;
+import com.android.dialer.callrecord.CallRecordingDataStore;
+import com.android.dialer.callrecord.impl.CallRecorderService;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.FragmentUtils;
 import com.android.dialer.common.LogUtil;
@@ -69,12 +71,18 @@ import com.android.dialer.database.CallLogQueryHandler.Listener;
 import com.android.dialer.location.GeoUtil;
 import com.android.dialer.oem.CequintCallerIdManager;
 import com.android.dialer.phonenumbercache.ContactInfoHelper;
+import com.android.dialer.spam.SpamNumbers;
 import com.android.dialer.util.PermissionsUtil;
 import com.android.dialer.widget.EmptyContentView;
 import com.android.dialer.widget.EmptyContentView.OnEmptyViewActionButtonClickedListener;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Displays a list of call log entries. To filter for a particular kind of call (all, missed or
@@ -88,6 +96,10 @@ public class CallLogFragment extends Fragment
         CallLogModalAlertManager.Listener,
         OnClickListener {
   private static final String KEY_FILTER_TYPE = "filter_type";
+  private static final String KEY_EXTRA_FILTER = "extra_filter";
+  private static final int EXTRA_FILTER_NONE = 0;
+  private static final int EXTRA_FILTER_RECORDED = 1;
+  private static final int EXTRA_FILTER_SPAM = 2;
   private static final String KEY_LOG_LIMIT = "log_limit";
   private static final String KEY_DATE_LIMIT = "date_limit";
   private static final String KEY_IS_CALL_LOG_ACTIVITY = "is_call_log_activity";
@@ -134,6 +146,11 @@ public class CallLogFragment extends Fragment
   private int callTypeFilter = CallLogQueryHandler.CALL_TYPE_ALL;
   @Nullable private TextView filterAllView;
   @Nullable private TextView filterMissedView;
+  @Nullable private TextView filterRecordedView;
+  @Nullable private TextView filterSpamView;
+  private int extraFilter = EXTRA_FILTER_NONE;
+  private final ExecutorService filterExecutor = Executors.newSingleThreadExecutor();
+  private final Handler filterHandler = new Handler(Looper.getMainLooper());
   // Log limit - if no limit is specified, then the default in {@link CallLogQueryHandler}
   // will be used.
   private int logLimit = NO_LOG_LIMIT;
@@ -220,6 +237,7 @@ public class CallLogFragment extends Fragment
     refreshDataRequired = true;
     if (state != null) {
       callTypeFilter = state.getInt(KEY_FILTER_TYPE, callTypeFilter);
+      extraFilter = state.getInt(KEY_EXTRA_FILTER, extraFilter);
       logLimit = state.getInt(KEY_LOG_LIMIT, logLimit);
       dateLimit = state.getLong(KEY_DATE_LIMIT, dateLimit);
       isCallLogActivity = state.getBoolean(KEY_IS_CALL_LOG_ACTIVITY, isCallLogActivity);
@@ -328,27 +346,48 @@ public class CallLogFragment extends Fragment
     view.findViewById(R.id.call_log_filters).setVisibility(View.VISIBLE);
     filterAllView = view.findViewById(R.id.call_log_filter_all);
     filterMissedView = view.findViewById(R.id.call_log_filter_missed);
-    filterAllView.setOnClickListener(v -> setCallTypeFilter(CallLogQueryHandler.CALL_TYPE_ALL));
-    filterMissedView.setOnClickListener(v -> setCallTypeFilter(Calls.MISSED_TYPE));
+    filterRecordedView = view.findViewById(R.id.call_log_filter_recorded);
+    filterSpamView = view.findViewById(R.id.call_log_filter_spam);
+    filterAllView.setOnClickListener(
+        v -> setFilter(CallLogQueryHandler.CALL_TYPE_ALL, EXTRA_FILTER_NONE));
+    filterMissedView.setOnClickListener(v -> setFilter(Calls.MISSED_TYPE, EXTRA_FILTER_NONE));
+    filterRecordedView.setOnClickListener(
+        v -> setFilter(CallLogQueryHandler.CALL_TYPE_ALL, EXTRA_FILTER_RECORDED));
+    filterSpamView.setOnClickListener(
+        v -> setFilter(CallLogQueryHandler.CALL_TYPE_ALL, EXTRA_FILTER_SPAM));
+    if (!CallRecorderService.isEnabled(view.getContext())) {
+      filterRecordedView.setVisibility(View.GONE);
+      if (extraFilter == EXTRA_FILTER_RECORDED) {
+        extraFilter = EXTRA_FILTER_NONE;
+      }
+    }
     updateFilterViews();
   }
 
-  private void setCallTypeFilter(int filterType) {
-    if (callTypeFilter == filterType) {
+  private void setFilter(int filterType, int extra) {
+    if (callTypeFilter == filterType && extraFilter == extra) {
       return;
     }
     callTypeFilter = filterType;
+    extraFilter = extra;
     updateFilterViews();
     updateEmptyMessage(filterType);
     fetchCalls();
   }
 
   private void updateFilterViews() {
-    if (filterAllView == null || filterMissedView == null) {
+    if (filterAllView == null || filterMissedView == null
+        || filterRecordedView == null || filterSpamView == null) {
       return;
     }
-    styleFilterView(filterAllView, callTypeFilter != Calls.MISSED_TYPE, true, false);
-    styleFilterView(filterMissedView, callTypeFilter == Calls.MISSED_TYPE, false, true);
+    boolean recordedVisible = filterRecordedView.getVisibility() == View.VISIBLE;
+    styleFilterView(filterAllView,
+        callTypeFilter != Calls.MISSED_TYPE && extraFilter == EXTRA_FILTER_NONE, true, false);
+    styleFilterView(filterMissedView, callTypeFilter == Calls.MISSED_TYPE, false, false);
+    if (recordedVisible) {
+      styleFilterView(filterRecordedView, extraFilter == EXTRA_FILTER_RECORDED, false, false);
+    }
+    styleFilterView(filterSpamView, extraFilter == EXTRA_FILTER_SPAM, false, true);
   }
 
   private void styleFilterView(TextView view, boolean selected, boolean first, boolean last) {
@@ -521,6 +560,7 @@ public class CallLogFragment extends Fragment
   @Override
   public void onDestroy() {
     LogUtil.enterBlock("CallLogFragment.onDestroy");
+    filterExecutor.shutdownNow();
     requireActivity().getContentResolver().unregisterContentObserver(callLogObserver);
     requireActivity().getContentResolver().unregisterContentObserver(contactsObserver);
     if (adapter != null) {
@@ -533,6 +573,7 @@ public class CallLogFragment extends Fragment
   public void onSaveInstanceState(@NonNull Bundle outState) {
     super.onSaveInstanceState(outState);
     outState.putInt(KEY_FILTER_TYPE, callTypeFilter);
+    outState.putInt(KEY_EXTRA_FILTER, extraFilter);
     outState.putInt(KEY_LOG_LIMIT, logLimit);
     outState.putLong(KEY_DATE_LIMIT, dateLimit);
     outState.putBoolean(KEY_IS_CALL_LOG_ACTIVITY, isCallLogActivity);
@@ -546,13 +587,61 @@ public class CallLogFragment extends Fragment
 
   @Override
   public void fetchCalls() {
-    callLogQueryHandler.fetchCalls(callTypeFilter, dateLimit);
+    if (extraFilter == EXTRA_FILTER_NONE) {
+      callLogQueryHandler.setExtraSelection(null, null);
+      callLogQueryHandler.fetchCalls(callTypeFilter, dateLimit);
+    } else {
+      fetchFilteredCalls(extraFilter);
+    }
     if (!isCallLogActivity
         && getActivity() != null
         && !getActivity().isFinishing()
         && FragmentUtils.getParent(this, CallLogFragmentListener.class) != null) {
       FragmentUtils.getParentUnsafe(this, CallLogFragmentListener.class).updateTabUnreadCounts();
     }
+  }
+
+  private void fetchFilteredCalls(int filter) {
+    if (filterExecutor.isShutdown() || getContext() == null) {
+      return;
+    }
+    Context context = requireContext().getApplicationContext();
+    filterExecutor.execute(() -> {
+      List<String> args = new ArrayList<>();
+      String selection;
+      if (filter == EXTRA_FILTER_RECORDED) {
+        CallRecordingDataStore dataStore = new CallRecordingDataStore();
+        dataStore.open(context);
+        List<Long> dates = dataStore.getRecordedCallDates();
+        dataStore.close();
+        StringBuilder builder = new StringBuilder(Calls.DATE).append(" IN (");
+        for (int i = 0; i < dates.size(); i++) {
+          builder.append(i == 0 ? "" : ",").append(dates.get(i));
+        }
+        selection = dates.isEmpty() ? "0" : builder.append(")").toString();
+      } else {
+        StringBuilder builder = new StringBuilder()
+            .append(Calls.TYPE).append(" = ").append(Calls.BLOCKED_TYPE);
+        Set<String> numbers = SpamNumbers.getNumbers(context);
+        if (!numbers.isEmpty()) {
+          builder.append(" OR ").append(Calls.NUMBER).append(" IN (");
+          int i = 0;
+          for (String number : numbers) {
+            builder.append(i++ == 0 ? "?" : ",?");
+            args.add(number);
+          }
+          builder.append(")");
+        }
+        selection = builder.toString();
+      }
+      filterHandler.post(() -> {
+        if (!isAdded() || extraFilter != filter) {
+          return;
+        }
+        callLogQueryHandler.setExtraSelection(selection, args);
+        callLogQueryHandler.fetchCalls(callTypeFilter, dateLimit);
+      });
+    });
   }
 
   private void updateEmptyMessage(int filterType) {
@@ -583,9 +672,15 @@ public class CallLogFragment extends Fragment
             "Unexpected filter type in CallLogFragment: " + filterType);
     }
     emptyListView.setDescription(messageId);
+    if (extraFilter == EXTRA_FILTER_RECORDED) {
+      emptyListView.setDescription(R.string.call_log_recorded_empty);
+    } else if (extraFilter == EXTRA_FILTER_SPAM) {
+      emptyListView.setDescription(R.string.call_log_spam_empty);
+    }
     if (isCallLogActivity) {
       emptyListView.setActionLabel(EmptyContentView.NO_LABEL);
-    } else if (filterType == CallLogQueryHandler.CALL_TYPE_ALL) {
+    } else if (filterType == CallLogQueryHandler.CALL_TYPE_ALL
+        && extraFilter == EXTRA_FILTER_NONE) {
       emptyListView.setActionLabel(R.string.call_log_all_empty_action);
     } else {
       emptyListView.setActionLabel(EmptyContentView.NO_LABEL);

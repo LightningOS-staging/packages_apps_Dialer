@@ -160,6 +160,22 @@ public class CallRecordingDataStore {
     return resultList;
   }
 
+  public List<Long> getRecordedCallDates() {
+    List<Long> resultList = new ArrayList<>();
+    final String query = "SELECT DISTINCT " +
+        CallRecordingsContract.CallRecording.COLUMN_NAME_CALL_DATE +
+        " FROM " + CallRecordingsContract.CallRecording.TABLE_NAME +
+        " WHERE " + CallRecordingsContract.CallRecording.COLUMN_NAME_MEDIA_ID + " != 0";
+    try (Cursor cursor = mDatabase.rawQuery(query, null)) {
+      while (cursor.moveToNext()) {
+        resultList.add(cursor.getLong(0));
+      }
+    } catch (SQLiteException e) {
+      Log.w(TAG, "Failed to fetch recorded call dates", e);
+    }
+    return resultList;
+  }
+
   public void deleteRecording(long mediaId) {
     try {
       mDatabase.delete(CallRecordingsContract.CallRecording.TABLE_NAME,
