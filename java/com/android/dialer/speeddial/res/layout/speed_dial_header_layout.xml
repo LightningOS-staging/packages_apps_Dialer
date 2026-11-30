@@ -26,8 +26,12 @@
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_centerVertical="true"
-      android:textSize="16sp"
-      style="@style/Dialer.TextAppearance.Secondary"/>
+      android:textSize="@dimen/expressive_section_text_size"
+      android:textStyle="bold"
+      android:textAllCaps="true"
+      android:letterSpacing="0.09"
+      style="@style/Dialer.TextAppearance.Secondary"
+      android:textColor="@color/expressive_section_label"/>
 
   <Button
       android:id="@+id/speed_dial_add_button"
@@ -40,7 +44,7 @@
       android:paddingStart="8dp"
       android:paddingEnd="8dp"
       android:text="@string/speed_dial_add_button_text"
-      android:textColor="?android:attr/colorAccent"
+      android:textColor="@color/expressive_primary"
       android:textAllCaps="false"
       style="@style/Widget.AppCompat.Button.Borderless"/>
 </RelativeLayout>

@@ -21,7 +21,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="72dp"
-    android:background="?android:attr/selectableItemBackground">
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginTop="@dimen/expressive_row_half_gap"
+    android:layout_marginBottom="@dimen/expressive_row_half_gap"
+    android:background="@drawable/expressive_glass_row_single"
+    android:foreground="?android:attr/selectableItemBackground">
 
   <com.android.dialer.widget.ContactPhotoView
       android:id="@+id/avatar"

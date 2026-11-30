@@ -37,6 +37,7 @@ import com.android.dialer.glidephotomanager.PhotoInfo;
 import com.android.dialer.speeddial.database.SpeedDialEntry.Channel;
 import com.android.dialer.speeddial.draghelper.SpeedDialFavoritesViewHolderOnTouchListener;
 import com.android.dialer.speeddial.loader.SpeedDialUiItem;
+import com.android.dialer.widget.ExpressiveShapeLayout;
 
 /** ViewHolder for starred/favorite contacts in {@link SpeedDialFragment}. */
 public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
@@ -51,6 +52,7 @@ public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
   private final FrameLayout videoCallIcon;
 
   private final FrameLayout avatarContainer;
+  private final ExpressiveShapeLayout avatarShape;
 
   private SpeedDialUiItem speedDialUiItem;
 
@@ -61,6 +63,7 @@ public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
     phoneType = view.findViewById(R.id.phone_type);
     videoCallIcon = view.findViewById(R.id.video_call_container);
     avatarContainer = view.findViewById(R.id.avatar_container);
+    avatarShape = view.findViewById(R.id.avatar_shape);
     view.setOnClickListener(this);
     view.setOnLongClickListener(this);
     view.setOnTouchListener(
@@ -75,6 +78,7 @@ public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
     Assert.checkArgument(speedDialUiItem.isStarred());
 
     nameView.setText(speedDialUiItem.name());
+    avatarShape.setShape(ExpressiveShapeLayout.shapeForKey(speedDialUiItem.lookupKey()));
 
     Channel channel = speedDialUiItem.defaultChannel();
     if (channel == null) {

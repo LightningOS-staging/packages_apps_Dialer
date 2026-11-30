@@ -16,6 +16,7 @@
  -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -25,36 +26,47 @@
   <FrameLayout
       android:id="@+id/avatar_container"
       android:layout_width="wrap_content"
-      android:layout_height="104dp"
+      android:layout_height="96dp"
       android:layout_gravity="center_horizontal"
-      android:layout_marginBottom="8dp"
-      android:minWidth="128dp">
+      android:layout_marginBottom="4dp"
+      android:minWidth="104dp">
 
-    <QuickContactBadge
-        android:id="@+id/avatar"
-        android:layout_width="104dp"
-        android:layout_height="104dp"
+    <com.android.dialer.widget.ExpressiveShapeLayout
+        android:id="@+id/avatar_shape"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
         android:layout_gravity="center_horizontal"
-        android:clickable="false"
-        android:forceDarkAllowed="false" />
+        app:expressiveShape="cookie">
+
+      <QuickContactBadge
+          android:id="@+id/avatar"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:clickable="false"
+          android:forceDarkAllowed="false" />
+    </com.android.dialer.widget.ExpressiveShapeLayout>
 
     <FrameLayout
         android:id="@+id/video_call_container"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:layout_gravity="bottom|end"
-        android:layout_marginEnd="12dp">
+        android:layout_marginEnd="6dp"
+        android:layout_marginBottom="4dp">
 
       <ImageView
           android:layout_width="match_parent"
           android:layout_height="match_parent"
+          android:importantForAccessibility="no"
           android:src="@drawable/favorite_icon"/>
 
       <ImageView
-          android:layout_width="24dp"
-          android:layout_height="24dp"
+          android:layout_width="16dp"
+          android:layout_height="16dp"
           android:layout_gravity="center"
-          android:src="@drawable/quantum_ic_videocam_vd_white_24"/>
+          android:importantForAccessibility="no"
+          android:src="@drawable/quantum_ic_videocam_vd_white_24"
+          app:tint="@color/expressive_on_primary"/>
     </FrameLayout>
   </FrameLayout>
 
@@ -68,9 +80,10 @@
       android:layout_marginTop="8dp"
       android:layout_marginBottom="1dp"
       android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
-      android:textSize="14sp"
+      android:textSize="15sp"
       android:gravity="center_horizontal"
-      style="@style/Dialer.TextAppearance.Primary"/>
+      style="@style/Dialer.TextAppearance.Primary"
+      android:textColor="@color/expressive_on_surface"/>
 
   <TextView
       android:id="@+id/phone_type"
