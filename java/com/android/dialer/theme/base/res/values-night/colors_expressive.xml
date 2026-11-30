@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+  <color name="expressive_background">@android:color/system_neutral1_900</color>
+  <color name="expressive_on_surface">@android:color/system_neutral1_50</color>
+  <color name="expressive_on_surface_variant">@android:color/system_neutral2_200</color>
+  <color name="expressive_section_label">@android:color/system_accent1_200</color>
+
+  <color name="expressive_primary">@android:color/system_accent1_200</color>
+  <color name="expressive_on_primary">@android:color/system_accent1_800</color>
+  <color name="expressive_primary_container">@android:color/system_accent1_700</color>
+  <color name="expressive_on_primary_container">@android:color/system_accent1_100</color>
+  <color name="expressive_secondary_container">@android:color/system_accent2_700</color>
+  <color name="expressive_on_secondary_container">@android:color/system_accent2_100</color>
+  <color name="expressive_tertiary_container">@android:color/system_accent3_700</color>
+  <color name="expressive_on_tertiary_container">@android:color/system_accent3_100</color>
+
+  <color name="expressive_selected_container">@android:color/system_accent1_100</color>
+  <color name="expressive_on_selected_container">@android:color/system_accent1_900</color>
+  <color name="expressive_tonal_button">@android:color/system_accent2_700</color>
+
+  <color name="expressive_error">#FFFFB4AB</color>
+  <color name="expressive_error_container">#FF93000A</color>
+  <color name="expressive_on_error_container">#FFFFDAD6</color>
+
+  <color name="expressive_glass">#99262931</color>
+  <color name="expressive_glass_strong">#B32A2D35</color>
+  <color name="expressive_glass_pressed">#CC33363F</color>
+  <color name="expressive_glass_stroke">#24FFFFFF</color>
+  <color name="expressive_glass_stroke_strong">#33FFFFFF</color>
+
+  <color name="expressive_blob_primary">@android:color/system_accent1_800</color>
+  <color name="expressive_blob_secondary">@android:color/system_accent2_800</color>
+  <color name="expressive_blob_tertiary">@android:color/system_accent3_800</color>
+</resources>
