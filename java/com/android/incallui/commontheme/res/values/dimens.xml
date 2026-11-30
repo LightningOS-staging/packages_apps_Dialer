@@ -17,5 +17,6 @@
 
 <resources>
   <dimen name="incall_end_call_button_size">48dp</dimen>
+  <dimen name="incall_end_call_button_width">120dp</dimen>
   <dimen name="incall_call_button_elevation">8dp</dimen>
 </resources>
