@@ -75,6 +75,8 @@ import com.android.dialer.phonenumbercache.CallLogQuery;
 import com.android.dialer.phonenumbercache.ContactInfo;
 import com.android.dialer.phonenumbercache.ContactInfoHelper;
 import com.android.dialer.phonenumberutil.PhoneNumberHelper;
+import com.android.dialer.spam.Spam;
+import com.android.dialer.spam.SpamNumbers;
 import com.android.dialer.telecom.TelecomUtil;
 import com.android.dialer.util.PermissionsUtil;
 
@@ -759,6 +761,9 @@ public class CallLogAdapter extends GroupingListAdapter
         mViewHolder.isBlocked = BlockedNumberContract.canCurrentUserBlockNumbers(activity) &&
                 BlockedNumberContract.isBlocked(activity, mViewHolder.number);
         mDetails.isBlocked = mViewHolder.isBlocked;
+        mViewHolder.isSpam = Spam.shouldShowAsSpam(
+            SpamNumbers.isSpam(activity, mViewHolder.number), mDetails.callTypes[0]);
+        mDetails.isSpam = mViewHolder.isSpam;
         if (mIsCancelled) {
           success = false;
         } else {

@@ -63,6 +63,7 @@ import com.android.dialer.logging.ContactLookupResult;
 import com.android.dialer.preferredsim.PreferredAccountRecorder;
 import com.android.dialer.rtt.RttTranscript;
 import com.android.dialer.rtt.RttTranscriptUtil;
+import com.android.dialer.spam.SpamNumbers;
 import com.android.dialer.telecom.TelecomCallUtil;
 import com.android.dialer.telecom.TelecomUtil;
 import com.android.dialer.util.PermissionsUtil;
@@ -126,6 +127,7 @@ public class DialerCall implements VideoTechListener {
   private final LogState logState = new LogState();
   private final Context context;
   private final DialerCallDelegate dialerCallDelegate;
+  @Nullable private Boolean isSpam;
   private final List<DialerCallListener> listeners = new CopyOnWriteArrayList<>();
   private final List<CannedTextResponsesLoadedListener> cannedTextResponsesLoadedListeners =
       new CopyOnWriteArrayList<>();
@@ -1212,7 +1214,10 @@ public class DialerCall implements VideoTechListener {
   }
 
   public boolean isSpam() {
-    return false;
+    if (isSpam == null) {
+      isSpam = !isEmergencyCall() && SpamNumbers.isSpam(context, getNumber());
+    }
+    return isSpam;
   }
 
   public boolean isBlocked() {

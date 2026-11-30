@@ -31,6 +31,7 @@ import com.android.dialer.blockreportspam.BlockReportSpamDialogs.DialogFragmentF
 import com.android.dialer.blockreportspam.BlockReportSpamDialogs.DialogFragmentForUnblockingNumberAndReportingAsNotSpam;
 import com.android.dialer.common.LogUtil;
 import com.android.dialer.logging.ContactSource;
+import com.android.dialer.spam.SpamNumbers;
 
 /** Listener to show dialogs for block and report spam actions. */
 public class BlockReportSpamListener implements CallLogListItemViewHolder.OnClickListener {
@@ -71,6 +72,7 @@ public class BlockReportSpamListener implements CallLogListItemViewHolder.OnClic
                   number);
 
               if (isSpamChecked) {
+                SpamNumbers.add(context, number);
                 showSpamBlockingPromoDialog();
               }
             },
@@ -89,6 +91,7 @@ public class BlockReportSpamListener implements CallLogListItemViewHolder.OnClic
             displayNumber,
             () -> {
               LogUtil.i("BlockReportSpamListener.onBlock", "onClick");
+              SpamNumbers.add(context, number);
               filteredNumberAsyncQueryHandler.blockNumber(
                   uri -> adapter.notifyDataSetChanged(),
                   number);
@@ -111,6 +114,9 @@ public class BlockReportSpamListener implements CallLogListItemViewHolder.OnClic
             isSpam,
             () -> {
               LogUtil.i("BlockReportSpamListener.onUnblock", "onClick");
+              if (isSpam) {
+                SpamNumbers.remove(context, number);
+              }
               if (BlockedNumberContract.unblock(context, number) > 0) {
                   adapter.notifyDataSetChanged();
               }
@@ -130,6 +136,7 @@ public class BlockReportSpamListener implements CallLogListItemViewHolder.OnClic
             displayNumber,
             () -> {
               LogUtil.i("BlockReportSpamListener.onReportNotSpam", "onClick");
+              SpamNumbers.remove(context, number);
               adapter.notifyDataSetChanged();
             },
             null)
