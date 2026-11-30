@@ -65,4 +65,22 @@
   <string name="missed_card_dismiss">Dismiss</string>
   <string name="missed_card_call_back">Call back</string>
   <string name="missed_card_message">Message</string>
+  <string name="appearance_title">Appearance</string>
+  <string name="appearance_pure_black">Pure black in dark theme</string>
+  <string name="appearance_pure_black_summary">Use a black background to save power on OLED screens</string>
+  <string name="appearance_backdrop">Background shapes</string>
+  <string name="appearance_backdrop_summary">Show soft coloured shapes behind the glass</string>
+  <string name="appearance_backdrop_motion">Animate background shapes</string>
+  <string name="appearance_backdrop_motion_summary">Let the shapes drift and turn slowly</string>
+  <string name="appearance_key_shape">Dialpad key shape</string>
+  <string name="appearance_key_shape_pill">Pill</string>
+  <string name="appearance_key_shape_squircle">Rounded square</string>
+  <string-array name="appearance_key_shape_entries" translatable="false">
+    <item>@string/appearance_key_shape_pill</item>
+    <item>@string/appearance_key_shape_squircle</item>
+  </string-array>
+  <string-array name="appearance_key_shape_values" translatable="false">
+    <item>pill</item>
+    <item>squircle</item>
+  </string-array>
 </resources>

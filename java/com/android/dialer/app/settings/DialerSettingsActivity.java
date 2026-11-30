@@ -131,6 +131,12 @@ public class DialerSettingsActivity extends BaseActivity implements
         getPreferenceScreen().addPreference(displayOptions);
       }
 
+      Preference appearanceSettings = new Preference(getContext());
+      appearanceSettings.setTitle(R.string.appearance_title);
+      appearanceSettings.setFragment(AppearanceSettingsFragment.class.getName());
+      appearanceSettings.setIconSpaceReserved(false);
+      getPreferenceScreen().addPreference(appearanceSettings);
+
       Preference soundSettings = new Preference(getContext());
       soundSettings.setTitle(R.string.sounds_and_vibration_title);
       soundSettings.setFragment(SoundSettingsFragment.class.getName());

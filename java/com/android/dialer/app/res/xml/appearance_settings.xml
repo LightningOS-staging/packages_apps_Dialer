@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+  <SwitchPreferenceCompat
+      android:defaultValue="false"
+      android:key="expressive_pure_black"
+      android:summary="@string/appearance_pure_black_summary"
+      android:title="@string/appearance_pure_black"
+      app:iconSpaceReserved="false"/>
+
+  <SwitchPreferenceCompat
+      android:defaultValue="true"
+      android:key="expressive_backdrop"
+      android:summary="@string/appearance_backdrop_summary"
+      android:title="@string/appearance_backdrop"
+      app:iconSpaceReserved="false"/>
+
+  <SwitchPreferenceCompat
+      android:defaultValue="true"
+      android:dependency="expressive_backdrop"
+      android:key="expressive_backdrop_motion"
+      android:summary="@string/appearance_backdrop_motion_summary"
+      android:title="@string/appearance_backdrop_motion"
+      app:iconSpaceReserved="false"/>
+
+  <ListPreference
+      android:defaultValue="pill"
+      android:entries="@array/appearance_key_shape_entries"
+      android:entryValues="@array/appearance_key_shape_values"
+      android:key="expressive_key_shape"
+      android:summary="%s"
+      android:title="@string/appearance_key_shape"
+      app:iconSpaceReserved="false"/>
+</PreferenceScreen>
