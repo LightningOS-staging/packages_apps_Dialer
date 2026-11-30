@@ -43,9 +43,11 @@ import java.util.Date;
 public class CallRecorderService extends Service {
   private static final String TAG = "CallRecorderService";
   private static final boolean DBG = false;
+  private static final long MIN_RECORDING_BYTES = 1024;
 
   private MediaRecorder mMediaRecorder = null;
   private CallRecording mCurrentRecording = null;
+  private ParcelFileDescriptor mOutputFd = null;
 
   private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyMMdd_HHmmssSSS");
 
@@ -147,6 +149,7 @@ public class CallRecorderService extends Service {
       if (pfd == null) {
         throw new IOException("Opening file for URI " + uri + " failed");
       }
+      mOutputFd = pfd;
       mMediaRecorder.setOutputFile(pfd.getFileDescriptor());
       mMediaRecorder.prepare();
       mMediaRecorder.start();
@@ -171,8 +174,23 @@ public class CallRecorderService extends Service {
     mMediaRecorder.reset();
     mMediaRecorder.release();
     mMediaRecorder = null;
+    closeOutputFd();
 
     return false;
+  }
+
+  private long closeOutputFd() {
+    long size = -1;
+    if (mOutputFd != null) {
+      try {
+        size = mOutputFd.getStatSize();
+        mOutputFd.close();
+      } catch (IOException e) {
+        Log.w(TAG, "Could not close recording file", e);
+      }
+      mOutputFd = null;
+    }
+    return size;
   }
 
   private synchronized CallRecording stopRecordingInternal() {
@@ -181,15 +199,21 @@ public class CallRecorderService extends Service {
     if (mMediaRecorder != null) {
       try {
         mMediaRecorder.stop();
-        mMediaRecorder.reset();
-        mMediaRecorder.release();
-      } catch (IllegalStateException e) {
-        Log.e(TAG, "Exception closing media recorder", e);
+      } catch (RuntimeException e) {
+        Log.w(TAG, "Recorder did not stop cleanly", e);
       }
+      mMediaRecorder.reset();
+      mMediaRecorder.release();
+      boolean captured = closeOutputFd() > MIN_RECORDING_BYTES;
 
       Uri uri = ContentUris.withAppendedId(
           MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mCurrentRecording.mediaId);
-      getContentResolver().update(uri, CallRecording.generateCompletedValues(), null, null);
+      if (captured) {
+        getContentResolver().update(uri, CallRecording.generateCompletedValues(), null, null);
+      } else {
+        getContentResolver().delete(uri, null, null);
+        recording = null;
+      }
 
       mMediaRecorder = null;
       mCurrentRecording = null;

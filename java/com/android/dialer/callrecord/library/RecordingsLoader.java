@@ -35,7 +35,7 @@ final class RecordingsLoader {
     List<RecordingEntry> entries = new ArrayList<>();
     for (CallRecording recording : recordings) {
       long duration = queryDuration(context, recording.mediaId);
-      if (duration < 0) {
+      if (duration <= 0) {
         continue;
       }
       String name = names.get(recording.phoneNumber);
