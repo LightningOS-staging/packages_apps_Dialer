@@ -39,7 +39,7 @@ public class RemoveViewHolder extends RecyclerView.ViewHolder implements OnClick
   }
 
   void hide() {
-    removeViewContent.setVisibility(View.INVISIBLE);
+    removeViewContent.setVisibility(View.GONE);
     removeViewContent.setAlpha(1);
     removeViewContent.animate().alpha(0).start();
   }

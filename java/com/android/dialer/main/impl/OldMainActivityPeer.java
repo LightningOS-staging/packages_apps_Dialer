@@ -233,7 +233,8 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
             activity,
             activity.getSupportFragmentManager(),
             fab,
-            bottomSheet);
+            bottomSheet,
+            activity.findViewById(R.id.main_title));
     bottomNav.addOnTabSelectedListener(bottomNavTabListener);
     // TODO(uabdullah): Handle case of when a sim is inserted/removed while the activity is open.
     boolean showVoicemailTab = canVoicemailTabBeShown(activity);
@@ -948,6 +949,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
     private final FragmentManager fragmentManager;
     private final FloatingActionButton fab;
     private final View bottomSheet;
+    private final TextView title;
 
     @TabIndex private int selectedTab = TabIndex.NONE;
 
@@ -955,11 +957,13 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
         TransactionSafeActivity activity,
         FragmentManager fragmentManager,
         FloatingActionButton fab,
-        View bottomSheet) {
+        View bottomSheet,
+        TextView title) {
       this.activity = activity;
       this.fragmentManager = fragmentManager;
       this.fab = fab;
       this.bottomSheet = bottomSheet;
+      this.title = title;
     }
 
     @Override
@@ -969,6 +973,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
         return;
       }
       selectedTab = TabIndex.SPEED_DIAL;
+      title.setText(R.string.tab_title_speed_dial);
 
       Fragment fragment = fragmentManager.findFragmentByTag(SPEED_DIAL_TAG);
       showFragment(fragment == null ? SpeedDialFragment.newInstance() : fragment, SPEED_DIAL_TAG);
@@ -983,6 +988,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
         return;
       }
       selectedTab = TabIndex.CALL_LOG;
+      title.setText(R.string.tab_title_call_history);
 
       Fragment fragment = fragmentManager.findFragmentByTag(CALL_LOG_TAG);
       showFragment(fragment == null ? new CallLogFragment() : fragment, CALL_LOG_TAG);
@@ -1028,6 +1034,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
         return;
       }
       selectedTab = TabIndex.CONTACTS;
+      title.setText(R.string.tab_all_contacts);
       Fragment fragment = fragmentManager.findFragmentByTag(CONTACTS_TAG);
       showFragment(
           fragment == null ? ContactsFragment.newInstance(Header.ADD_CONTACT) : fragment,
@@ -1042,6 +1049,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
         return;
       }
       selectedTab = TabIndex.VOICEMAIL;
+      title.setText(R.string.tab_title_voicemail);
 
       VisualVoicemailCallLogFragment fragment =
           (VisualVoicemailCallLogFragment) fragmentManager.findFragmentByTag(VOICEMAIL_TAG);

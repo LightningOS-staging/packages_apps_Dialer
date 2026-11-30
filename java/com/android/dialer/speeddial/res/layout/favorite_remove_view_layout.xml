@@ -25,11 +25,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/favorite_remove_view"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/expanded_search_bar_height"
-    android:background="?android:attr/colorPrimary"
+    android:layout_height="56dp"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/favorite_remove_view_background"
     android:gravity="center"
     android:orientation="horizontal"
-    android:visibility="invisible"
+    android:visibility="gone"
     android:contentDescription="@string/speed_dial_remove_favorites"
     android:importantForAccessibility="no">
 
@@ -40,13 +43,13 @@
       android:layout_marginTop="8dp"
       android:layout_marginBottom="8dp"
       android:src="@drawable/quantum_ic_close_vd_theme_24"
-      app:tint="?android:attr/textColorPrimary" />
+      app:tint="@color/expressive_on_error_container" />
 
   <TextView
       android:id="@+id/remove_view_text"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:text="@string/speed_dial_remove_favorites"
-      android:textColor="?android:attr/textColorPrimary"
+      android:textColor="@color/expressive_on_error_container"
       android:textSize="16sp"/>
 </LinearLayout>
