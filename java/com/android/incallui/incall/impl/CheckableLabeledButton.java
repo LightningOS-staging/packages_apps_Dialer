@@ -21,7 +21,6 @@ import android.animation.AnimatorInflater;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
-import android.graphics.Color;
 import android.graphics.PorterDuff.Mode;
 import android.graphics.drawable.Drawable;
 import android.os.Parcel;
@@ -89,15 +88,17 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     setPadding(paddingSize, paddingSize, paddingSize, paddingSize);
 
     int iconSize = getResources().getDimensionPixelSize(R.dimen.incall_labeled_button_size);
+    int iconWidth = Math.round(iconSize * 1.3f);
     int imageSize = getResources().getDimensionPixelSize(R.dimen.incall_labeled_button_icon_size);
     int iconPadding = (iconSize - imageSize) / 2;
+    int iconHorizontalPadding = (iconWidth - imageSize) / 2;
 
     iconView = new ImageView(context, null, android.R.style.Widget_Material_Button_Colored);
     LayoutParams iconParams = generateDefaultLayoutParams();
-    iconParams.width = iconSize;
+    iconParams.width = iconWidth;
     iconParams.height = iconSize;
     iconView.setLayoutParams(iconParams);
-    iconView.setPadding(iconPadding, iconPadding, iconPadding, iconPadding);
+    iconView.setPadding(iconHorizontalPadding, iconPadding, iconHorizontalPadding, iconPadding);
     iconView.setImageDrawable(icon);
     iconView.setImageTintMode(Mode.SRC_IN);
     iconView.setImageTintList(
@@ -144,7 +145,7 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     iconView.setImageTintList(
         new ColorStateList(
             new int[][] {new int[] {android.R.attr.state_checked}, new int[] {}},
-            new int[] {color, Color.WHITE}));
+            new int[] {color, getContext().getColor(R.color.expressive_call_on_surface)}));
   }
 
   public Drawable getIconDrawable() {
