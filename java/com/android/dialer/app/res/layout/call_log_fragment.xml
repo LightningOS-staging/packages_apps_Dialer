@@ -52,6 +52,42 @@
         android:textSize="@dimen/select_all_text_size"/>
   </LinearLayout>
 
+  <LinearLayout
+    android:id="@+id/call_log_filters"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="10dp"
+    android:visibility="gone">
+
+    <TextView
+      android:id="@+id/call_log_filter_all"
+      android:layout_width="wrap_content"
+      android:layout_height="40dp"
+      android:paddingStart="14dp"
+      android:paddingEnd="18dp"
+      android:gravity="center"
+      android:drawablePadding="6dp"
+      android:text="@string/call_log_all_title"
+      android:textSize="14sp"
+      android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+
+    <TextView
+      android:id="@+id/call_log_filter_missed"
+      android:layout_width="wrap_content"
+      android:layout_height="40dp"
+      android:layout_marginStart="3dp"
+      android:paddingStart="16dp"
+      android:paddingEnd="18dp"
+      android:gravity="center"
+      android:drawablePadding="6dp"
+      android:text="@string/call_log_missed_title"
+      android:textSize="14sp"
+      android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+  </LinearLayout>
+
   <FrameLayout
     android:id="@+id/modal_message_container"
     android:layout_width="match_parent"

@@ -23,8 +23,10 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.database.ContentObserver;
 import android.database.Cursor;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -32,6 +34,7 @@ import android.os.Message;
 import android.provider.CallLog;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -71,6 +74,7 @@ import com.android.dialer.widget.EmptyContentView;
 import com.android.dialer.widget.EmptyContentView.OnEmptyViewActionButtonClickedListener;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * Displays a list of call log entries. To filter for a particular kind of call (all, missed or
@@ -128,6 +132,8 @@ public class CallLogFragment extends Fragment
   private boolean menuVisible = true;
   // Default to all calls.
   private int callTypeFilter = CallLogQueryHandler.CALL_TYPE_ALL;
+  @Nullable private TextView filterAllView;
+  @Nullable private TextView filterMissedView;
   // Log limit - if no limit is specified, then the default in {@link CallLogQueryHandler}
   // will be used.
   private int logLimit = NO_LOG_LIMIT;
@@ -312,6 +318,69 @@ public class CallLogFragment extends Fragment
     multiSelectUnSelectAllViewContent.setOnClickListener(null);
     selectUnselectAllIcon.setOnClickListener(this);
     selectUnselectAllViewText.setOnClickListener(this);
+    setupFilterViews(view);
+  }
+
+  private void setupFilterViews(View view) {
+    if (isCallLogActivity || getClass() != CallLogFragment.class) {
+      return;
+    }
+    view.findViewById(R.id.call_log_filters).setVisibility(View.VISIBLE);
+    filterAllView = view.findViewById(R.id.call_log_filter_all);
+    filterMissedView = view.findViewById(R.id.call_log_filter_missed);
+    filterAllView.setOnClickListener(v -> setCallTypeFilter(CallLogQueryHandler.CALL_TYPE_ALL));
+    filterMissedView.setOnClickListener(v -> setCallTypeFilter(Calls.MISSED_TYPE));
+    updateFilterViews();
+  }
+
+  private void setCallTypeFilter(int filterType) {
+    if (callTypeFilter == filterType) {
+      return;
+    }
+    callTypeFilter = filterType;
+    updateFilterViews();
+    updateEmptyMessage(filterType);
+    fetchCalls();
+  }
+
+  private void updateFilterViews() {
+    if (filterAllView == null || filterMissedView == null) {
+      return;
+    }
+    styleFilterView(filterAllView, callTypeFilter != Calls.MISSED_TYPE, true, false);
+    styleFilterView(filterMissedView, callTypeFilter == Calls.MISSED_TYPE, false, true);
+  }
+
+  private void styleFilterView(TextView view, boolean selected, boolean first, boolean last) {
+    Context context = view.getContext();
+    float density = context.getResources().getDisplayMetrics().density;
+    float outer = 20 * density;
+    float inner = 6 * density;
+    float start = first ? outer : inner;
+    float end = last ? outer : inner;
+    boolean rtl =
+        TextUtils.getLayoutDirectionFromLocale(Locale.getDefault()) == View.LAYOUT_DIRECTION_RTL;
+    float left = rtl ? end : start;
+    float right = rtl ? start : end;
+
+    GradientDrawable background = new GradientDrawable();
+    background.setCornerRadii(
+        new float[] {left, left, right, right, right, right, left, left});
+    background.setColor(context.getColor(
+        selected ? R.color.expressive_selected_container : R.color.expressive_glass));
+    if (!selected) {
+      background.setStroke(
+          Math.max(1, (int) density), context.getColor(R.color.expressive_glass_stroke));
+    }
+    view.setBackground(background);
+
+    int textColor = context.getColor(
+        selected ? R.color.expressive_on_selected_container : R.color.expressive_on_surface);
+    view.setTextColor(textColor);
+    view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        selected ? R.drawable.quantum_ic_done_vd_theme_24 : 0, 0, 0, 0);
+    view.setCompoundDrawableTintList(ColorStateList.valueOf(textColor));
+    view.setSelected(selected);
   }
 
   protected void setupData() {
