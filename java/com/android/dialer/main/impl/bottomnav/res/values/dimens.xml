@@ -18,4 +18,7 @@
   <dimen name="badge_margin_length_1">10dp</dimen>
   <dimen name="badge_margin_length_2">14dp</dimen>
   <dimen name="badge_margin_length_3">22dp</dimen>
+  <dimen name="bottom_nav_item_padding">13dp</dimen>
+  <dimen name="bottom_nav_item_selected_padding_start">14dp</dimen>
+  <dimen name="bottom_nav_item_selected_padding_end">18dp</dimen>
 </resources>

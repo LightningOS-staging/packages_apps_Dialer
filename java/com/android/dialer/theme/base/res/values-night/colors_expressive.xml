@@ -23,6 +23,7 @@
   <color name="expressive_tonal_button">@android:color/system_accent2_700</color>
 
   <color name="expressive_error">#FFFFB4AB</color>
+  <color name="expressive_on_error">#FF690005</color>
   <color name="expressive_error_container">#FF93000A</color>
   <color name="expressive_on_error_container">#FFFFDAD6</color>
 

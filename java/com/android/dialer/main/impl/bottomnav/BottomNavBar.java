@@ -18,8 +18,11 @@
 package com.android.dialer.main.impl.bottomnav;
 
 import android.content.Context;
+import android.transition.AutoTransition;
+import android.transition.TransitionManager;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.animation.PathInterpolator;
 import android.widget.LinearLayout;
 
 import androidx.annotation.IntDef;
@@ -61,6 +64,7 @@ public final class BottomNavBar extends LinearLayout {
   private BottomNavItem callLog;
   private BottomNavItem contacts;
   private BottomNavItem voicemail;
+  private View voicemailSpace;
   private @TabIndex int selectedTab;
 
   public BottomNavBar(Context context, @Nullable AttributeSet attrs) {
@@ -74,6 +78,7 @@ public final class BottomNavBar extends LinearLayout {
     callLog = findViewById(R.id.call_log_tab);
     contacts = findViewById(R.id.contacts_tab);
     voicemail = findViewById(R.id.voicemail_tab);
+    voicemailSpace = findViewById(R.id.voicemail_tab_space);
 
     speedDial.setup(R.string.tab_title_speed_dial, R.drawable.quantum_ic_star_outline_vd_theme_24,
             R.drawable.quantum_ic_star_vd_theme_24);
@@ -91,6 +96,12 @@ public final class BottomNavBar extends LinearLayout {
   }
 
   private void setSelected(View view) {
+    if (isLaidOut()) {
+      AutoTransition transition = new AutoTransition();
+      transition.setDuration(350);
+      transition.setInterpolator(new PathInterpolator(0.34f, 1.36f, 0.64f, 1f));
+      TransitionManager.beginDelayedTransition(this, transition);
+    }
     speedDial.setSelected(view == speedDial);
     callLog.setSelected(view == callLog);
     contacts.setSelected(view == contacts);
@@ -134,6 +145,7 @@ public final class BottomNavBar extends LinearLayout {
     LogUtil.i("OldMainActivityPeer.showVoicemail", "showing Tab:%b", showTab);
     int voicemailpreviousVisibility = voicemail.getVisibility();
     voicemail.setVisibility(showTab ? View.VISIBLE : View.GONE);
+    voicemailSpace.setVisibility(showTab ? View.VISIBLE : View.GONE);
     int voicemailcurrentVisibility = voicemail.getVisibility();
 
     if (voicemailpreviousVisibility != voicemailcurrentVisibility

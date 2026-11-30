@@ -38,7 +38,7 @@
       android:layout_width="match_parent"
       android:layout_height="match_parent"
       android:layout_below="@+id/toolbar"
-      android:layout_above="@+id/bottom_nav_bar">
+      android:layout_above="@+id/bottom_bar_container">
 
     <!-- Holds SpeedDial, Call Log, Contacts, Voicemail and Search fragments -->
     <FrameLayout
@@ -51,30 +51,46 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"/>
 
-    <com.android.dialer.widget.DialerFloatingActionButton
-        android:id="@+id/fab"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:layout_gravity="end|bottom"
-        android:forceDarkAllowed="false"
-        android:src="@drawable/quantum_ic_dialpad_vd_theme_24"
-        android:tint="@color/dialer_fab_icon_color"
-        app:tint="@color/dialer_fab_icon_color"
-        android:contentDescription="@string/dialpad_button_content_description"
-        app:backgroundTint="@color/dialer_theme_color_light"/>
-
     <include android:id="@+id/promotion_bottom_sheet"
         layout="@layout/promotion_bottom_sheet"/>
   </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
   <!-- BottomNavBar -->
-  <include
-      android:id="@+id/bottom_nav_bar"
-      layout="@layout/bottom_nav_bar_layout"
+  <LinearLayout
+      android:id="@+id/bottom_bar_container"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_alignParentBottom="true"/>
+      android:layout_alignParentBottom="true"
+      android:orientation="horizontal"
+      android:gravity="end|center_vertical"
+      android:paddingStart="14dp"
+      android:paddingEnd="14dp"
+      android:paddingTop="8dp"
+      android:paddingBottom="14dp"
+      android:clipToPadding="false">
+
+    <include
+        android:id="@+id/bottom_nav_bar"
+        layout="@layout/bottom_nav_bar_layout"
+        android:layout_width="0dp"
+        android:layout_height="68dp"
+        android:layout_weight="1"/>
+
+    <com.android.dialer.widget.DialerFloatingActionButton
+        android:id="@+id/fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:forceDarkAllowed="false"
+        android:src="@drawable/quantum_ic_dialpad_vd_theme_24"
+        android:contentDescription="@string/dialpad_button_content_description"
+        app:fabCustomSize="68dp"
+        app:maxImageSize="28dp"
+        app:elevation="6dp"
+        app:tint="@color/expressive_on_primary"
+        app:backgroundTint="@color/expressive_primary"
+        app:shapeAppearanceOverlay="@style/ExpressiveFabShape"/>
+  </LinearLayout>
 
   <!-- Holds Dialpad fragment -->
   <FrameLayout

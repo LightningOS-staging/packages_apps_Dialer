@@ -17,55 +17,38 @@
 <com.android.dialer.main.impl.bottomnav.BottomNavItem
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="vertical"
+    android:orientation="horizontal"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:minWidth="80dp"
-    android:minHeight="56dp"
+    android:layout_height="52dp"
+    android:minWidth="52dp"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
     android:gravity="center">
 
   <FrameLayout
       android:layout_width="wrap_content"
       android:layout_height="wrap_content">
 
-    <FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="8dp">
-
-    <View
-        android:id="@+id/active_indicator"
-        android:layout_width="64dp"
-        android:layout_height="32dp"
-        android:background="@drawable/pill"
-        android:gravity="center"
-        android:visibility="visible"/>
-
     <ImageView
         android:id="@+id/bottom_nav_item_image"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
         android:layout_gravity="center"
+        android:importantForAccessibility="no"
         tools:src="@drawable/quantum_ic_star_vd_theme_24"/>
-    </FrameLayout>
 
     <TextView
         android:id="@+id/notification_badge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="top|end"
-        android:layout_marginTop="2dp"
-        android:paddingStart="6dp"
-        android:paddingEnd="6dp"
-        android:paddingBottom="1dp"
-        android:minHeight="20dp"
-        android:minWidth="20dp"
+        android:paddingStart="5dp"
+        android:paddingEnd="5dp"
+        android:minHeight="16dp"
+        android:minWidth="16dp"
         android:gravity="center"
-        android:textSize="12sp"
-        android:textColor="?android:attr/textColorPrimaryInverse"
+        android:textSize="11sp"
+        android:textColor="@color/expressive_on_error"
         android:background="@drawable/notification_badge"
         android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
         android:visibility="invisible"/>
@@ -75,9 +58,10 @@
       android:id="@+id/bottom_nav_item_text"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:layout_marginBottom="16dp"
-      android:gravity="center_horizontal"
-      android:textSize="12sp"
-      style="@style/Dialer.TextAppearance.OVERLINE"
-      android:textColor="?android:attr/textColorPrimary"/>
+      android:layout_marginStart="8dp"
+      android:maxLines="1"
+      android:textSize="15sp"
+      android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
+      android:textColor="@color/expressive_on_selected_container"
+      android:visibility="gone"/>
 </com.android.dialer.main.impl.bottomnav.BottomNavItem>
