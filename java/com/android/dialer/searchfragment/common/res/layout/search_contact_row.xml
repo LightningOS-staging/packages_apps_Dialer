@@ -21,9 +21,13 @@
     android:orientation="horizontal"
     android:layout_width="match_parent"
     android:layout_height="@dimen/search_row_height"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:layout_marginBottom="@dimen/expressive_row_gap"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"
-    android:background="?android:attr/selectableItemBackground">
+    android:background="@drawable/expressive_glass_row_single"
+    android:foreground="?android:attr/selectableItemBackground">
 
   <QuickContactBadge
       android:id="@+id/photo"
