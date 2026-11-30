@@ -138,6 +138,8 @@ public class VoicemailPlaybackPresenter
   // exposes its prepared state. Store this locally, so we can check and prevent crashes.
   private boolean isPrepared;
   private boolean isSpeakerphoneOn;
+  private int playbackSpeedIndex;
+  private static final float[] PLAYBACK_SPEEDS = {1f, 1.25f, 1.5f, 2f, 0.75f};
 
   private boolean shouldResumePlaybackAfterSeeking;
   /**
@@ -620,6 +622,23 @@ public class VoicemailPlaybackPresenter
    * Resumes voicemail playback at the clip position stored by the presenter. Null-op if already
    * playing.
    */
+  public float getPlaybackSpeed() {
+    return PLAYBACK_SPEEDS[playbackSpeedIndex];
+  }
+
+  public float cyclePlaybackSpeed() {
+    playbackSpeedIndex = (playbackSpeedIndex + 1) % PLAYBACK_SPEEDS.length;
+    applyPlaybackSpeed();
+    return getPlaybackSpeed();
+  }
+
+  private void applyPlaybackSpeed() {
+    if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+      mediaPlayer.setPlaybackParams(
+          mediaPlayer.getPlaybackParams().setSpeed(getPlaybackSpeed()));
+    }
+  }
+
   public void resumePlayback() {
     if (view == null) {
       return;
@@ -662,6 +681,7 @@ public class VoicemailPlaybackPresenter
         // Can throw RejectedExecutionException.
         voicemailAudioManager.requestAudioFocus();
         mediaPlayer.start();
+        applyPlaybackSpeed();
         setSpeakerphoneOn(isSpeakerphoneOn);
         voicemailAudioManager.setSpeakerphoneOn(isSpeakerphoneOn);
       } catch (RejectedExecutionException e) {

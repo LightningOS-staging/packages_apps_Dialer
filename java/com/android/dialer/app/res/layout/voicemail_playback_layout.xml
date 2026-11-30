@@ -100,6 +100,25 @@
       android:layout_height="match_parent"
       android:layout_weight="1"/>
 
+    <TextView
+      android:id="@+id/playback_speed"
+      android:layout_width="wrap_content"
+      android:layout_height="36dp"
+      android:background="@drawable/expressive_tonal_pill"
+      android:contentDescription="@string/voicemail_playback_speed"
+      android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
+      android:gravity="center"
+      android:minWidth="56dp"
+      android:paddingStart="12dp"
+      android:paddingEnd="12dp"
+      android:textColor="@color/expressive_on_surface"
+      android:textSize="14sp"/>
+
+    <Space
+      android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:layout_weight="1"/>
+
     <ImageButton
       android:id="@+id/delete_voicemail"
       style="@style/VoicemailPlaybackLayoutButtonStyle"

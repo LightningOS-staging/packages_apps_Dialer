@@ -36,6 +36,7 @@ import com.android.dialer.app.calllog.CallLogListItemViewHolder;
 
 import com.google.android.material.snackbar.Snackbar;
 
+import java.text.DecimalFormat;
 import java.util.Objects;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -141,6 +142,7 @@ public class VoicemailPlaybackLayout extends LinearLayout
   private ImageButton startStopButton;
   private ImageButton playbackSpeakerphone;
   private ImageButton deleteButton;
+  private TextView playbackSpeed;
   private TextView stateText;
   private TextView positionText;
   private TextView totalDurationText;
@@ -192,10 +194,18 @@ public class VoicemailPlaybackLayout extends LinearLayout
     this.viewHolder = mViewHolder;
   }
 
+  private String formatSpeed(float speed) {
+    String value = new DecimalFormat("0.##").format(speed);
+    return getContext().getString(R.string.recordings_speed, value);
+  }
+
   @Override
   public void setPresenter(VoicemailPlaybackPresenter presenter, Uri voicemailUri) {
     this.presenter = presenter;
     this.voicemailUri = voicemailUri;
+    if (presenter != null && playbackSpeed != null) {
+      playbackSpeed.setText(formatSpeed(presenter.getPlaybackSpeed()));
+    }
   }
 
   @Override
@@ -206,6 +216,13 @@ public class VoicemailPlaybackLayout extends LinearLayout
     startStopButton = (ImageButton) findViewById(R.id.playback_start_stop);
     playbackSpeakerphone = (ImageButton) findViewById(R.id.playback_speakerphone);
     deleteButton = (ImageButton) findViewById(R.id.delete_voicemail);
+    playbackSpeed = findViewById(R.id.playback_speed);
+    playbackSpeed.setText(formatSpeed(1f));
+    playbackSpeed.setOnClickListener(v -> {
+      if (presenter != null) {
+        playbackSpeed.setText(formatSpeed(presenter.cyclePlaybackSpeed()));
+      }
+    });
 
     stateText = (TextView) findViewById(R.id.playback_state_text);
     stateText.setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_POLITE);

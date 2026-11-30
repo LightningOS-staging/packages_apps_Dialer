@@ -89,4 +89,5 @@
   <string name="call_details_ringtone_no_contact">Save this number to contacts to give it a ringtone</string>
   <string name="call_details_ringtone_saved">Ringtone updated</string>
   <string name="call_details_ringtone_failed">Couldn\'t update the ringtone</string>
+  <string name="voicemail_playback_speed">Playback speed</string>
 </resources>
