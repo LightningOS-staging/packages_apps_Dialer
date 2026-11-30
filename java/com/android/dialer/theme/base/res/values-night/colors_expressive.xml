@@ -41,4 +41,6 @@
   <color name="expressive_stats_outgoing">@android:color/system_accent3_300</color>
   <color name="expressive_stats_blocked">@android:color/system_neutral2_500</color>
   <color name="expressive_stats_track">#24FFFFFF</color>
+  <color name="expressive_frosted">#D91C1F24</color>
+  <color name="expressive_frosted_popup">#F51C1F24</color>
 </resources>
