@@ -107,14 +107,16 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:forceDarkAllowed="false"
-        android:src="@drawable/quantum_ic_dialpad_vd_theme_24"
+        android:src="@drawable/expressive_fab_dialpad"
         android:contentDescription="@string/dialpad_button_content_description"
-        app:fabCustomSize="68dp"
-        app:maxImageSize="28dp"
-        app:elevation="6dp"
-        app:tint="@color/expressive_on_primary"
-        app:backgroundTint="@color/expressive_primary"
-        app:shapeAppearanceOverlay="@style/ExpressiveFabShape"/>
+        app:fabCustomSize="72dp"
+        app:maxImageSize="72dp"
+        app:borderWidth="0dp"
+        app:elevation="0dp"
+        app:pressedTranslationZ="0dp"
+        app:hoveredFocusedTranslationZ="0dp"
+        app:backgroundTint="@android:color/transparent"
+        app:rippleColor="@color/expressive_glass_pressed"/>
   </LinearLayout>
 
   <!-- Holds Dialpad fragment -->

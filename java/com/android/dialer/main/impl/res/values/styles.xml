@@ -58,11 +58,6 @@
     <item name="dialpad_style">@style/Dialpad.Themed</item>
   </style>
 
-  <style name="ExpressiveFabShape" parent="">
-    <item name="cornerFamily">rounded</item>
-    <item name="cornerSize">22dp</item>
-  </style>
-
   <style name="ExpressivePillShape" parent="">
     <item name="cornerFamily">rounded</item>
     <item name="cornerSize">50%</item>
