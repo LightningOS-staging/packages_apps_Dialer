@@ -89,15 +89,6 @@
         app:iconSpaceReserved="false">
 
         <ListPreference
-            android:defaultValue="0"
-            android:entries="@array/call_recording_encoder_entries"
-            android:entryValues="@array/call_recording_encoder_values"
-            android:key="@string/call_recording_format_key"
-            android:summary="%s"
-            android:title="@string/call_recording_format"
-            app:iconSpaceReserved="false" />
-
-        <ListPreference
             android:defaultValue="off"
             android:entries="@array/call_recording_auto_entries"
             android:entryValues="@array/call_recording_auto_values"

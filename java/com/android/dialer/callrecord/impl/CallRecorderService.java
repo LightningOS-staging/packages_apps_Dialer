@@ -21,13 +21,13 @@ import android.app.Service;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.media.MediaRecorder;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
 import android.net.Uri;
 import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
-import android.os.RemoteException;
+import android.os.Process;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
@@ -36,18 +36,29 @@ import com.android.dialer.R;
 import com.android.dialer.callrecord.CallRecording;
 import com.android.dialer.callrecord.ICallRecorderService;
 
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.channels.FileChannel;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 public class CallRecorderService extends Service {
   private static final String TAG = "CallRecorderService";
-  private static final boolean DBG = false;
-  private static final long MIN_RECORDING_BYTES = 1024;
+  private static final int SAMPLE_RATE = 16000;
+  private static final int CHANNEL_MASK = AudioFormat.CHANNEL_IN_MONO;
+  private static final int ENCODING = AudioFormat.ENCODING_PCM_16BIT;
+  private static final int BYTES_PER_SECOND = SAMPLE_RATE * 2;
+  private static final int WAV_HEADER_SIZE = 44;
+  private static final long MIN_AUDIO_BYTES = BYTES_PER_SECOND / 2;
 
-  private MediaRecorder mMediaRecorder = null;
+  private AudioRecord mAudioRecord = null;
+  private Thread mWriterThread = null;
+  private volatile boolean mCapturing = false;
+  private FileOutputStream mOutput = null;
+  private volatile long mAudioBytes = 0;
   private CallRecording mCurrentRecording = null;
-  private ParcelFileDescriptor mOutputFd = null;
 
   private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyMMdd_HHmmssSSS");
 
@@ -58,25 +69,20 @@ public class CallRecorderService extends Service {
     }
 
     @Override
-    public boolean startRecording(String phoneNumber, long creationTime) throws RemoteException {
+    public boolean startRecording(String phoneNumber, long creationTime) {
       return startRecordingInternal(phoneNumber, creationTime);
     }
 
     @Override
-    public boolean isRecording() throws RemoteException {
-      return mMediaRecorder != null;
+    public boolean isRecording() {
+      return mAudioRecord != null;
     }
 
     @Override
-    public CallRecording getActiveRecording() throws RemoteException {
+    public CallRecording getActiveRecording() {
       return mCurrentRecording;
     }
   };
-
-  @Override
-  public void onCreate() {
-    if (DBG) Log.d(TAG, "Creating CallRecorderService");
-  }
 
   @Override
   public IBinder onBind(Intent intent) {
@@ -87,30 +93,8 @@ public class CallRecorderService extends Service {
     return getResources().getInteger(R.integer.call_recording_audio_source);
   }
 
-  private int getAudioFormatChoice() {
-    // This replicates PreferenceManager.getDefaultSharedPreferences, except
-    // that we need multi process preferences, as the pref is written in a separate
-    // process (com.android.dialer vs. com.android.incallui)
-    final String prefName = getPackageName() + "_preferences";
-    final SharedPreferences prefs = createDeviceProtectedStorageContext()
-            .getSharedPreferences(prefName, MODE_MULTI_PROCESS);
-
-    try {
-      String value = prefs.getString(getString(R.string.call_recording_format_key), null);
-      if (value != null) {
-        return Integer.parseInt(value);
-      }
-    } catch (NumberFormatException e) {
-      // ignore and fall through
-    }
-    return 0;
-  }
-
   private synchronized boolean startRecordingInternal(String phoneNumber, long creationTime) {
-    if (mMediaRecorder != null) {
-      if (DBG) {
-        Log.d(TAG, "Start called with recording in progress, stopping  current recording");
-      }
+    if (mAudioRecord != null) {
       stopRecordingInternal();
     }
 
@@ -120,111 +104,165 @@ public class CallRecorderService extends Service {
       return false;
     }
 
-    if (DBG) Log.d(TAG, "Starting recording");
-
-    mMediaRecorder = new MediaRecorder(getApplicationContext());
+    int minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, CHANNEL_MASK, ENCODING);
+    int bufferSize = Math.max(minBuffer, BYTES_PER_SECOND / 5) * 2;
+    AudioRecord record;
     try {
-      int audioSource = getAudioSource();
-      int formatChoice = getAudioFormatChoice();
-      if (DBG) Log.d(TAG, "Creating media recorder with audio source " + audioSource);
-      mMediaRecorder.setAudioSource(audioSource);
-      mMediaRecorder.setOutputFormat(formatChoice == 0
-          ? MediaRecorder.OutputFormat.AMR_WB : MediaRecorder.OutputFormat.MPEG_4);
-      mMediaRecorder.setAudioEncoder(formatChoice == 0
-          ? MediaRecorder.AudioEncoder.AMR_WB : MediaRecorder.AudioEncoder.AAC);
-    } catch (IllegalStateException e) {
-      Log.w(TAG, "Error initializing media recorder", e);
-      mMediaRecorder.reset();
-      mMediaRecorder.release();
-      mMediaRecorder = null;
+      record = new AudioRecord.Builder()
+          .setContext(this)
+          .setAudioSource(getAudioSource())
+          .setAudioFormat(new AudioFormat.Builder()
+              .setSampleRate(SAMPLE_RATE)
+              .setChannelMask(CHANNEL_MASK)
+              .setEncoding(ENCODING)
+              .build())
+          .setBufferSizeInBytes(bufferSize)
+          .build();
+    } catch (UnsupportedOperationException | IllegalArgumentException | SecurityException e) {
+      Log.w(TAG, "Could not create audio capture", e);
+      return false;
+    }
+    if (record.getState() != AudioRecord.STATE_INITIALIZED) {
+      Log.w(TAG, "Audio capture failed to initialize");
+      record.release();
       return false;
     }
 
     String fileName = generateFilename(phoneNumber);
     Uri uri = getContentResolver().insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-            CallRecording.generateMediaInsertValues(fileName, creationTime));
+        CallRecording.generateMediaInsertValues(fileName, creationTime));
+    if (uri == null) {
+      record.release();
+      return false;
+    }
 
     try {
-      ParcelFileDescriptor pfd = getContentResolver().openFileDescriptor(uri, "w");
+      ParcelFileDescriptor pfd = getContentResolver().openFileDescriptor(uri, "rw");
       if (pfd == null) {
         throw new IOException("Opening file for URI " + uri + " failed");
       }
-      mOutputFd = pfd;
-      mMediaRecorder.setOutputFile(pfd.getFileDescriptor());
-      mMediaRecorder.prepare();
-      mMediaRecorder.start();
-
-      long mediaId = Long.parseLong(uri.getLastPathSegment());
-      mCurrentRecording = new CallRecording(phoneNumber, creationTime,
-              fileName, System.currentTimeMillis(), mediaId);
-      return true;
-    } catch (IOException | IllegalStateException e) {
-      Log.w(TAG, "Could not start recording", e);
-      getContentResolver().delete(uri, null, null);
-    } catch (RuntimeException e) {
-      getContentResolver().delete(uri, null, null);
-      // only catch exceptions thrown by the MediaRecorder JNI code
-      if (e.getMessage().indexOf("start failed") >= 0) {
-        Log.w(TAG, "Could not start recording", e);
-      } else {
-        throw e;
+      mOutput = new ParcelFileDescriptor.AutoCloseOutputStream(pfd);
+      mOutput.write(new byte[WAV_HEADER_SIZE]);
+      record.startRecording();
+      if (record.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
+        throw new IOException("Audio capture did not start");
       }
+    } catch (IOException | IllegalStateException | SecurityException e) {
+      Log.w(TAG, "Could not start recording", e);
+      record.release();
+      closeOutput();
+      getContentResolver().delete(uri, null, null);
+      return false;
     }
 
-    mMediaRecorder.reset();
-    mMediaRecorder.release();
-    mMediaRecorder = null;
-    closeOutputFd();
+    mAudioRecord = record;
+    mAudioBytes = 0;
+    mCapturing = true;
+    final FileOutputStream output = mOutput;
+    final int chunk = Math.max(minBuffer, BYTES_PER_SECOND / 10);
+    mWriterThread = new Thread(() -> writeAudio(record, output, chunk), "CallRecorderWriter");
+    mWriterThread.start();
 
-    return false;
+    long mediaId = Long.parseLong(uri.getLastPathSegment());
+    mCurrentRecording = new CallRecording(phoneNumber, creationTime,
+        fileName, System.currentTimeMillis(), mediaId);
+    return true;
   }
 
-  private long closeOutputFd() {
-    long size = -1;
-    if (mOutputFd != null) {
-      try {
-        size = mOutputFd.getStatSize();
-        mOutputFd.close();
-      } catch (IOException e) {
-        Log.w(TAG, "Could not close recording file", e);
+  private void writeAudio(AudioRecord record, FileOutputStream output, int chunk) {
+    Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
+    byte[] buffer = new byte[chunk];
+    while (mCapturing) {
+      int read = record.read(buffer, 0, buffer.length);
+      if (read > 0) {
+        try {
+          output.write(buffer, 0, read);
+          mAudioBytes += read;
+        } catch (IOException e) {
+          Log.w(TAG, "Could not write call audio", e);
+          return;
+        }
+      } else if (read < 0) {
+        Log.w(TAG, "Audio capture read failed: " + read);
+        return;
       }
-      mOutputFd = null;
     }
-    return size;
   }
 
   private synchronized CallRecording stopRecordingInternal() {
     CallRecording recording = mCurrentRecording;
-    if (DBG) Log.d(TAG, "Stopping current recording");
-    if (mMediaRecorder != null) {
-      try {
-        mMediaRecorder.stop();
-      } catch (RuntimeException e) {
-        Log.w(TAG, "Recorder did not stop cleanly", e);
-      }
-      mMediaRecorder.reset();
-      mMediaRecorder.release();
-      boolean captured = closeOutputFd() > MIN_RECORDING_BYTES;
-
-      Uri uri = ContentUris.withAppendedId(
-          MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mCurrentRecording.mediaId);
-      if (captured) {
-        getContentResolver().update(uri, CallRecording.generateCompletedValues(), null, null);
-      } else {
-        getContentResolver().delete(uri, null, null);
-        recording = null;
-      }
-
-      mMediaRecorder = null;
-      mCurrentRecording = null;
+    if (mAudioRecord == null) {
+      return recording;
     }
+    mCapturing = false;
+    try {
+      mAudioRecord.stop();
+    } catch (IllegalStateException e) {
+      Log.w(TAG, "Audio capture did not stop cleanly", e);
+    }
+    if (mWriterThread != null) {
+      try {
+        mWriterThread.join(2000);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+      mWriterThread = null;
+    }
+    mAudioRecord.release();
+    mAudioRecord = null;
+
+    long audioBytes = mAudioBytes;
+    boolean captured = audioBytes >= MIN_AUDIO_BYTES && writeWavHeader(audioBytes);
+    closeOutput();
+
+    Uri uri = ContentUris.withAppendedId(
+        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, recording.mediaId);
+    if (captured) {
+      getContentResolver().update(uri, CallRecording.generateCompletedValues(), null, null);
+    } else {
+      Log.w(TAG, "Discarding call recording with " + audioBytes + " bytes of audio");
+      getContentResolver().delete(uri, null, null);
+      recording = null;
+    }
+    mCurrentRecording = null;
     return recording;
   }
 
-  @Override
-  public void onDestroy() {
-    super.onDestroy();
-    if (DBG) Log.d(TAG, "Destroying CallRecorderService");
+  private boolean writeWavHeader(long audioBytes) {
+    ByteBuffer header = ByteBuffer.allocate(WAV_HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN);
+    header.put(new byte[] {'R', 'I', 'F', 'F'});
+    header.putInt((int) (audioBytes + WAV_HEADER_SIZE - 8));
+    header.put(new byte[] {'W', 'A', 'V', 'E', 'f', 'm', 't', ' '});
+    header.putInt(16);
+    header.putShort((short) 1);
+    header.putShort((short) 1);
+    header.putInt(SAMPLE_RATE);
+    header.putInt(BYTES_PER_SECOND);
+    header.putShort((short) 2);
+    header.putShort((short) 16);
+    header.put(new byte[] {'d', 'a', 't', 'a'});
+    header.putInt((int) audioBytes);
+    header.flip();
+    try {
+      FileChannel channel = mOutput.getChannel();
+      channel.write(header, 0);
+      channel.force(true);
+      return true;
+    } catch (IOException e) {
+      Log.w(TAG, "Could not finish call recording", e);
+      return false;
+    }
+  }
+
+  private void closeOutput() {
+    if (mOutput != null) {
+      try {
+        mOutput.close();
+      } catch (IOException e) {
+        Log.w(TAG, "Could not close recording file", e);
+      }
+      mOutput = null;
+    }
   }
 
   private String generateFilename(String number) {
@@ -234,9 +272,7 @@ public class CallRecorderService extends Service {
       number = "unknown";
     }
 
-    int formatChoice = getAudioFormatChoice();
-    String extension = formatChoice == 0 ? ".amr" : ".m4a";
-    return number + "_" + timestamp + extension;
+    return number + "_" + timestamp + ".wav";
   }
 
   public static boolean isEnabled(Context context) {
