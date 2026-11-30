@@ -153,6 +153,22 @@
             android:visibility="gone"
             style="Dialer.TextAppearance.Secondary2.Ellipsize"/>
 
+          <TextView
+            android:id="@+id/call_log_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="@dimen/call_log_icon_margin"
+            android:drawableStart="@drawable/ic_expressive_note"
+            android:drawablePadding="4dp"
+            android:drawableTint="@color/expressive_section_label"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/expressive_section_label"
+            android:textSize="13sp"
+            android:visibility="gone"/>
+
         </LinearLayout>
 
         <ImageView

@@ -63,6 +63,7 @@ import com.android.dialer.app.voicemail.VoicemailPlaybackPresenter.OnVoicemailDe
 import com.android.dialer.blocking.FilteredNumberAsyncQueryHandler;
 import com.android.dialer.calldetails.CallDetailsEntries;
 import com.android.dialer.calldetails.CallDetailsEntries.CallDetailsEntry;
+import com.android.dialer.callnotes.CallNotes;
 import com.android.dialer.callrecord.CallRecordingDataStore;
 import com.android.dialer.callrecord.impl.CallRecorderService;
 import com.android.dialer.calllogutils.CallbackActionHelper.CallbackAction;
@@ -795,6 +796,7 @@ public class CallLogAdapter extends GroupingListAdapter
             SpamNumbers.isSpam(activity, mViewHolder.number), mDetails.callTypes[0]);
         mDetails.isSpam = mViewHolder.isSpam;
         mDetails.isRecorded = getRecordedCallDates().contains(mDetails.date);
+        mDetails.noteSummary = CallNotes.getSummary(activity, mViewHolder.number);
         if (mIsCancelled) {
           success = false;
         } else {

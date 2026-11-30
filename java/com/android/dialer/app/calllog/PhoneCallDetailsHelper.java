@@ -161,6 +161,12 @@ public class PhoneCallDetailsHelper {
       views.callAccountLabel.setVisibility(View.GONE);
     }
 
+    if (views.noteView != null) {
+      views.noteView.setText(details.noteSummary);
+      views.noteView.setVisibility(
+          TextUtils.isEmpty(details.noteSummary) ? View.GONE : View.VISIBLE);
+    }
+
     setNameView(views, details);
 
     // Bold if not read

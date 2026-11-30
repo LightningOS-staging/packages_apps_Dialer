@@ -129,6 +129,8 @@ public class PhoneCallDetails {
 
   public boolean isRecorded = false;
 
+  public CharSequence noteSummary;
+
   // Call location and date text.
   public CharSequence callLocationAndDate;
 

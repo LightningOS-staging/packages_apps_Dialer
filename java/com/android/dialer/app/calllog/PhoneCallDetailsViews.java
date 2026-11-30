@@ -32,18 +32,21 @@ public final class PhoneCallDetailsViews {
   public final CallTypeIconsView callTypeIcons;
   public final TextView callLocationAndDate;
   public final TextView callAccountLabel;
+  public final TextView noteView;
 
   private PhoneCallDetailsViews(
       BidiTextView nameView,
       View callTypeView,
       CallTypeIconsView callTypeIcons,
       TextView callLocationAndDate,
-      TextView callAccountLabel) {
+      TextView callAccountLabel,
+      TextView noteView) {
     this.nameView = nameView;
     this.callTypeView = callTypeView;
     this.callTypeIcons = callTypeIcons;
     this.callLocationAndDate = callLocationAndDate;
     this.callAccountLabel = callAccountLabel;
+    this.noteView = noteView;
   }
 
   /**
@@ -59,6 +62,7 @@ public final class PhoneCallDetailsViews {
         view.findViewById(R.id.call_type),
         (CallTypeIconsView) view.findViewById(R.id.call_type_icons),
         (TextView) view.findViewById(R.id.call_location_and_date),
-        (TextView) view.findViewById(R.id.call_account_label));
+        (TextView) view.findViewById(R.id.call_account_label),
+        (TextView) view.findViewById(R.id.call_log_note));
   }
 }

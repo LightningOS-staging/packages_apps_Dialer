@@ -39,4 +39,16 @@
   <string name="call_log_filter_spam">Spam</string>
   <string name="call_log_recorded_empty">No recorded calls</string>
   <string name="call_log_spam_empty">No spam or blocked calls</string>
+  <string name="call_note_action">Note</string>
+  <string name="call_note_hint">Add a note about this number</string>
+  <string name="call_note_save">Save</string>
+  <string name="call_note_clear">Clear</string>
+  <string name="call_note_summary"><xliff:g id="tag">%1$s</xliff:g> · <xliff:g id="note">%2$s</xliff:g></string>
+  <string name="call_note_tag_none">No tag</string>
+  <string name="call_note_tag_work">Work</string>
+  <string name="call_note_tag_personal">Personal</string>
+  <string name="call_note_tag_family">Family</string>
+  <string name="call_note_tag_important">Important</string>
+  <string name="call_note_tag_delivery">Delivery</string>
+  <string name="call_note_tag_follow_up">Follow up</string>
 </resources>

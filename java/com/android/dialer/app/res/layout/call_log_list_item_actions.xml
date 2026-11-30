@@ -131,6 +131,20 @@
   </LinearLayout>
 
   <LinearLayout
+    android:id="@+id/call_note_action"
+    style="@style/CallLogActionStyle">
+
+    <ImageView
+      style="@style/CallLogActionIconStyle"
+      android:src="@drawable/ic_expressive_note"/>
+
+    <TextView
+      style="@style/CallLogActionTextStyle"
+      android:text="@string/call_note_action"/>
+
+  </LinearLayout>
+
+  <LinearLayout
     android:id="@+id/report_not_spam_action"
     style="@style/CallLogActionStyle"
     android:visibility="gone">
