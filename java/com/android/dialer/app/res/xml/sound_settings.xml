@@ -100,6 +100,16 @@
             android:title="@string/call_recording_auto_title"
             app:iconSpaceReserved="false" />
 
+        <Preference
+            android:key="call_recordings_library"
+            android:summary="@string/recordings_settings_summary"
+            android:title="@string/recordings_title"
+            app:iconSpaceReserved="false">
+            <intent
+                android:targetClass="com.android.dialer.callrecord.library.CallRecordingsActivity"
+                android:targetPackage="com.android.dialer" />
+        </Preference>
+
     </PreferenceCategory>
 
 </PreferenceScreen>

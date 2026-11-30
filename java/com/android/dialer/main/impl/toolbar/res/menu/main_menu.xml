@@ -30,6 +30,10 @@
       android:visible="false"/>
 
   <item
+      android:id="@+id/menu_call_recordings"
+      android:title="@string/recordings_menu"/>
+
+  <item
     android:id="@+id/menu_helplines"
     android:title="@string/action_menu_helplines"/>
 

@@ -41,6 +41,7 @@ import com.android.dialer.R;
 import com.android.dialer.app.calllog.CallLogActivity;
 import com.android.dialer.app.settings.DialerSettingsActivity;
 import com.android.dialer.callintent.CallInitiationType;
+import com.android.dialer.callrecord.library.CallRecordingsActivity;
 import com.android.dialer.common.LogUtil;
 import com.android.dialer.dialpadview.DialpadFragment;
 import com.android.dialer.dialpadview.DialpadFragment.DialpadListener;
@@ -468,6 +469,9 @@ public class MainSearchController implements SearchBarListener {
     } else if (menuItem.getItemId() == R.id.menu_call_history) {
       final Intent intent = new Intent(activity, CallLogActivity.class);
       activity.startActivity(intent);
+    } else if (menuItem.getItemId() == R.id.menu_call_recordings) {
+      activity.startActivity(new Intent(activity, CallRecordingsActivity.class));
+      return true;
     } else if (menuItem.getItemId() == R.id.menu_helplines) {
       activity.startActivity(new Intent(activity, HelplineActivity.class));
     }

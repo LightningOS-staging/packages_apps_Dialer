@@ -31,6 +31,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 
 import com.android.dialer.R;
+import com.android.dialer.callrecord.impl.CallRecorderService;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.LogUtil;
 import com.android.dialer.util.ViewUtil;
@@ -59,6 +60,8 @@ public final class MainToolbar extends Toolbar implements PopupMenu.OnMenuItemCl
     ImageButton optionsMenuButton = findViewById(R.id.main_options_menu_button);
     overflowMenu = new MainToolbarMenu(getContext(), optionsMenuButton);
     overflowMenu.inflate(R.menu.main_menu);
+    overflowMenu.getMenu().findItem(R.id.menu_call_recordings)
+        .setVisible(CallRecorderService.isEnabled(getContext()));
     overflowMenu.setOnMenuItemClickListener(this);
     optionsMenuButton.setOnClickListener(v -> overflowMenu.show());
     optionsMenuButton.setOnTouchListener(overflowMenu.getDragToOpenListener());
