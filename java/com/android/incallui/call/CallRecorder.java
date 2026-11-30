@@ -131,7 +131,8 @@ public class CallRecorder implements CallList.Listener {
   private void initialize() {
     if (isEnabled() && !initialized) {
       Intent serviceIntent = new Intent(context, CallRecorderService.class);
-      context.bindService(serviceIntent, connection, Context.BIND_AUTO_CREATE);
+      context.bindService(serviceIntent, connection,
+          Context.BIND_AUTO_CREATE | Context.BIND_INCLUDE_CAPABILITIES);
       initialized = true;
     }
   }
