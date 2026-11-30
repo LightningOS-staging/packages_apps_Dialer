@@ -19,4 +19,5 @@
     <item>all</item>
     <item>unknown</item>
   </string-array>
+  <string name="incall_recording_chip">REC</string>
 </resources>

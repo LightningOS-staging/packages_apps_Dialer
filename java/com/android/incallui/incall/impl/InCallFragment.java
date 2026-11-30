@@ -19,11 +19,14 @@ package com.android.incallui.incall.impl;
 
 import android.Manifest;
 import android.Manifest.permission;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -39,6 +42,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.ImageView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -89,6 +93,8 @@ public class InCallFragment extends Fragment
 
   private final List<ButtonController> buttonControllers = new ArrayList<>();
   private View endCallButton;
+  @Nullable private TextView recordingChip;
+  @Nullable private ObjectAnimator recordingBlink;
   private InCallPaginator paginator;
   private LockableViewPager pager;
   private InCallPagerAdapter adapter;
@@ -198,6 +204,7 @@ public class InCallFragment extends Fragment
 
     endCallButton = view.findViewById(R.id.incall_end_call);
     endCallButton.setOnClickListener(this);
+    recordingChip = view.findViewById(R.id.incall_recording_chip);
 
     if (ContextCompat.checkSelfPermission(getContext(), permission.READ_PHONE_STATE)
         != PackageManager.PERMISSION_GRANTED) {
@@ -275,6 +282,8 @@ public class InCallFragment extends Fragment
   @Override
   public void onDestroyView() {
     super.onDestroyView();
+    stopRecordingBlink();
+    recordingChip = null;
     inCallScreenDelegate.onInCallScreenUnready();
   }
 
@@ -474,6 +483,50 @@ public class InCallFragment extends Fragment
   public void setCallRecordingState(boolean isRecording) {
     ((CallRecordButtonController) getButtonController(InCallButtonIds.BUTTON_RECORD_CALL))
         .setRecordingState(isRecording);
+    if (recordingChip == null) {
+      return;
+    }
+    if (isRecording) {
+      if (recordingChip.getVisibility() != View.VISIBLE) {
+        TransitionManager.beginDelayedTransition((ViewGroup) recordingChip.getParent());
+        recordingChip.setVisibility(View.VISIBLE);
+      }
+      startRecordingBlink();
+    } else {
+      stopRecordingBlink();
+      if (recordingChip.getVisibility() != View.GONE) {
+        TransitionManager.beginDelayedTransition((ViewGroup) recordingChip.getParent());
+        recordingChip.setVisibility(View.GONE);
+      }
+    }
+  }
+
+  private void startRecordingBlink() {
+    if (recordingChip == null || recordingBlink != null) {
+      return;
+    }
+    Drawable dot = recordingChip.getCompoundDrawablesRelative()[0];
+    if (dot == null) {
+      return;
+    }
+    recordingBlink = ObjectAnimator.ofInt(dot.mutate(), "alpha", 255, 60);
+    recordingBlink.setDuration(700);
+    recordingBlink.setRepeatMode(ValueAnimator.REVERSE);
+    recordingBlink.setRepeatCount(ValueAnimator.INFINITE);
+    recordingBlink.start();
+  }
+
+  private void stopRecordingBlink() {
+    if (recordingBlink != null) {
+      recordingBlink.cancel();
+      recordingBlink = null;
+    }
+    if (recordingChip != null) {
+      Drawable dot = recordingChip.getCompoundDrawablesRelative()[0];
+      if (dot != null) {
+        dot.setAlpha(255);
+      }
+    }
   }
 
   @Override
