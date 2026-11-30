@@ -127,6 +127,8 @@ public class PhoneCallDetails {
   // If this call is a blocked number.
   public boolean isBlocked = false;
 
+  public boolean isRecorded = false;
+
   // Call location and date text.
   public CharSequence callLocationAndDate;
 

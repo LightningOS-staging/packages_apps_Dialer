@@ -63,6 +63,8 @@ import com.android.dialer.app.voicemail.VoicemailPlaybackPresenter.OnVoicemailDe
 import com.android.dialer.blocking.FilteredNumberAsyncQueryHandler;
 import com.android.dialer.calldetails.CallDetailsEntries;
 import com.android.dialer.calldetails.CallDetailsEntries.CallDetailsEntry;
+import com.android.dialer.callrecord.CallRecordingDataStore;
+import com.android.dialer.callrecord.impl.CallRecorderService;
 import com.android.dialer.calllogutils.CallbackActionHelper.CallbackAction;
 import com.android.dialer.calllogutils.PhoneCallDetails;
 import com.android.dialer.common.Assert;
@@ -81,6 +83,7 @@ import com.android.dialer.telecom.TelecomUtil;
 import com.android.dialer.util.PermissionsUtil;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -376,6 +379,7 @@ public class CallLogAdapter extends GroupingListAdapter
   @NonNull private final Set<Uri> hiddenItemUris = new ArraySet<>();
 
   private final CallLogListItemViewHolder.OnClickListener blockReportSpamListener;
+  @Nullable private volatile Set<Long> recordedCallDates;
 
   /**
    * Map, keyed by call ID, used to track the callback action for a call. Calls associated with the
@@ -528,6 +532,32 @@ public class CallLogAdapter extends GroupingListAdapter
           updateActionBar();
         }
       }
+    }
+  }
+
+  @Override
+  public void changeCursor(Cursor cursor) {
+    recordedCallDates = null;
+    super.changeCursor(cursor);
+  }
+
+  private Set<Long> getRecordedCallDates() {
+    Set<Long> dates = recordedCallDates;
+    if (dates != null) {
+      return dates;
+    }
+    synchronized (this) {
+      if (recordedCallDates == null) {
+        Set<Long> loaded = new HashSet<>();
+        if (CallRecorderService.isEnabled(activity)) {
+          CallRecordingDataStore dataStore = new CallRecordingDataStore();
+          dataStore.open(activity);
+          loaded.addAll(dataStore.getRecordedCallDates());
+          dataStore.close();
+        }
+        recordedCallDates = loaded;
+      }
+      return recordedCallDates;
     }
   }
 
@@ -764,6 +794,7 @@ public class CallLogAdapter extends GroupingListAdapter
         mViewHolder.isSpam = Spam.shouldShowAsSpam(
             SpamNumbers.isSpam(activity, mViewHolder.number), mDetails.callTypes[0]);
         mDetails.isSpam = mViewHolder.isSpam;
+        mDetails.isRecorded = getRecordedCallDates().contains(mDetails.date);
         if (mIsCancelled) {
           success = false;
         } else {

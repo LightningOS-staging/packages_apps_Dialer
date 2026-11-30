@@ -61,6 +61,7 @@ public class CallTypeIconsView extends View {
   private boolean showWifi;
   private boolean showAssistedDialed;
   private boolean showRtt;
+  private boolean showRecorded;
   private int width;
   private int height;
 
@@ -157,6 +158,15 @@ public class CallTypeIconsView extends View {
     }
   }
 
+  public void setShowRecorded(boolean showRecorded) {
+    this.showRecorded = showRecorded;
+    if (showRecorded) {
+      width += resources.recordedCall.getIntrinsicWidth() + resources.iconMargin;
+      height = Math.max(height, resources.recordedCall.getIntrinsicHeight());
+      invalidate();
+    }
+  }
+
   public int getCount() {
     return callTypes.size();
   }
@@ -195,7 +205,8 @@ public class CallTypeIconsView extends View {
     // If we are using large icons, we should only show one icon (video, hd or call type) with
     // priority give to HD or Video. So we skip the call type icon if we plan to show them.
 
-    if (!useLargeIcons || !(showHd || showVideo || showWifi || showAssistedDialed || showRtt)) {
+    if (!useLargeIcons
+        || !(showHd || showVideo || showWifi || showAssistedDialed || showRtt || showRecorded)) {
       for (Integer callType : callTypes) {
         final Drawable drawable = getCallTypeDrawable(callType);
         final int right = left + drawable.getIntrinsicWidth();
@@ -224,6 +235,9 @@ public class CallTypeIconsView extends View {
     // If showing RTT call icon, draw it scaled appropriately.
     if (showRtt) {
       left = addDrawable(canvas, resources.rttCall, left) + resources.iconMargin;
+    }
+    if (showRecorded) {
+      left = addDrawable(canvas, resources.recordedCall, left) + resources.iconMargin;
     }
   }
 
@@ -265,6 +279,8 @@ public class CallTypeIconsView extends View {
 
     // Drawable representing a RTT call.
     final Drawable rttCall;
+
+    final Drawable recordedCall;
 
     /** The margin to use for icons. */
     final int iconMargin;
@@ -312,6 +328,9 @@ public class CallTypeIconsView extends View {
               iconColor, largeIcons);
       rttCall = getBitmap(context, R.drawable.quantum_ic_rtt_vd_theme_24, iconColor,
               largeIcons);
+
+      recordedCall = getBitmap(context, R.drawable.quantum_ic_mic_vd_theme_24,
+              r.getColor(R.color.dialer_red, contextTheme), largeIcons);
 
       iconMargin = largeIcons ? 0 : r.getDimensionPixelSize(R.dimen.call_log_icon_margin);
     }
