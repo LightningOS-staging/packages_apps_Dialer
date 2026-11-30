@@ -48,8 +48,8 @@ final class SearchBarView extends FrameLayout {
   private static final float EXPAND_MARGIN_FRACTION_START = 0.8f;
 
   private final float margin;
+  private final float expandedMargin;
   private final float animationEndHeight;
-  private final float animationStartHeight;
 
   private SearchBarListener listener;
   private EditText searchBox;
@@ -66,10 +66,10 @@ final class SearchBarView extends FrameLayout {
   public SearchBarView(@NonNull Context context, @Nullable AttributeSet attrs) {
     super(context, attrs);
     margin = getContext().getResources().getDimension(R.dimen.search_bar_margin);
+    expandedMargin =
+        getContext().getResources().getDimension(R.dimen.search_bar_expanded_margin);
     animationEndHeight =
         getContext().getResources().getDimension(R.dimen.expanded_search_bar_height);
-    animationStartHeight =
-        getContext().getResources().getDimension(R.dimen.collapsed_search_bar_height);
   }
 
   @Override
@@ -188,14 +188,13 @@ final class SearchBarView extends FrameLayout {
    * @param fraction How large the margins should be as a fraction of their full size
    */
   private void setMargins(float fraction) {
-    int margin = (int) (this.margin * fraction);
+    int margin = (int) (expandedMargin + (this.margin - expandedMargin) * fraction);
     MarginLayoutParams params = (MarginLayoutParams) getLayoutParams();
     params.topMargin = margin;
     params.bottomMargin = margin;
     params.leftMargin = margin;
     params.rightMargin = margin;
-    searchBoxExpanded.getLayoutParams().height =
-        (int) (animationEndHeight - (animationEndHeight - animationStartHeight) * fraction);
+    searchBoxExpanded.getLayoutParams().height = (int) (animationEndHeight - 2 * margin);
   }
 
   /* package-private */ void setSearchBarListener(@NonNull SearchBarListener listener) {

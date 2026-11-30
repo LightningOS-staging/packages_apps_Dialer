@@ -32,6 +32,7 @@
         android:layout_margin="@dimen/search_bar_margin"
         android:background="@drawable/search_bar_background_rounded_corners"
         android:elevation="0dp"
+        android:forceDarkAllowed="false"
         android:minHeight="@dimen/collapsed_search_bar_height">
 
       <RelativeLayout
@@ -50,7 +51,7 @@
             android:importantForAccessibility="no"
             android:scaleType="center"
             android:src="@drawable/quantum_ic_search_vd_theme_24"
-            app:tint="@color/searchbar_icon_color" />
+            app:tint="@color/expressive_on_surface_variant" />
 
         <TextView
             android:id="@+id/search_box_start_search"
@@ -62,7 +63,8 @@
             android:layout_toStartOf="@+id/voice_search_button"
             android:text="@string/dialer_hint_find_contact"
             android:textSize="16sp"
-            style="@style/Dialer.TextAppearance.Secondary"/>
+            style="@style/Dialer.TextAppearance.Secondary"
+            android:textColor="@color/expressive_on_surface_variant"/>
 
         <ImageView
             android:id="@+id/voice_search_button"
@@ -73,7 +75,7 @@
             android:contentDescription="@string/description_start_voice_search"
             android:scaleType="center"
             android:src="@drawable/quantum_ic_mic_vd_theme_24"
-            app:tint="@color/searchbar_icon_color" />
+            app:tint="@color/expressive_on_surface_variant" />
 
         <ImageButton
             android:id="@+id/main_options_menu_button"
@@ -84,7 +86,7 @@
             android:contentDescription="@string/action_menu_overflow_description"
             android:scaleType="center"
             android:src="@drawable/quantum_ic_more_vert_vd_theme_24"
-            app:tint="@color/searchbar_icon_color" />
+            app:tint="@color/expressive_on_surface_variant" />
       </RelativeLayout>
 
       <include layout="@layout/expanded_search_bar"/>
