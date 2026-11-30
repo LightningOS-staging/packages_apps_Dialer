@@ -23,4 +23,20 @@
   <declare-styleable name="MaxHeightScrollView">
     <attr name="maxHeight" format="dimension"/>
   </declare-styleable>
+
+  <declare-styleable name="ExpressiveShapeLayout">
+    <attr name="expressiveShape" format="enum">
+      <enum name="circle" value="0"/>
+      <enum name="cookie" value="1"/>
+      <enum name="clover" value="2"/>
+      <enum name="sunny" value="3"/>
+    </attr>
+  </declare-styleable>
+
+  <declare-styleable name="GlassBackdropView">
+    <attr name="backdropStyle" format="enum">
+      <enum name="app" value="0"/>
+      <enum name="call" value="1"/>
+    </attr>
+  </declare-styleable>
 </resources>
