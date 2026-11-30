@@ -55,6 +55,8 @@ import com.android.voicemail.VoicemailClient;
 public class DialerSettingsActivity extends BaseActivity implements
         PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
+  private static final String STATE_TITLE = "title";
+
   protected SharedPreferences preferences;
 
   @Override
@@ -110,6 +112,13 @@ public class DialerSettingsActivity extends BaseActivity implements
               .commit();
     }
 
+    if (savedInstanceState != null) {
+      CharSequence title = savedInstanceState.getCharSequence(STATE_TITLE);
+      if (title != null) {
+        setTitle(title);
+      }
+    }
+
     getSupportFragmentManager().addOnBackStackChangedListener(() -> {
       if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
         setTitle(R.string.dialer_settings_label);
@@ -117,6 +126,12 @@ public class DialerSettingsActivity extends BaseActivity implements
     });
 
     setupInsets(findViewById(R.id.main_layout));
+  }
+
+  @Override
+  protected void onSaveInstanceState(@NonNull Bundle outState) {
+    super.onSaveInstanceState(outState);
+    outState.putCharSequence(STATE_TITLE, getTitle());
   }
 
   @Override
