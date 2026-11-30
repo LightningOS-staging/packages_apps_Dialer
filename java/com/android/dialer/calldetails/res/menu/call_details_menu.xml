@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <item
+      android:id="@+id/call_details_menu_ringtone"
+      android:title="@string/call_details_ringtone"/>
+
+  <item
+      android:id="@+id/call_details_menu_note"
+      android:title="@string/call_note_action"/>
+
+  <item
+      android:id="@+id/call_details_menu_reminder"
+      android:title="@string/callback_reminder_action"/>
+</menu>

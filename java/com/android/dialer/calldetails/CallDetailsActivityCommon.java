@@ -41,6 +41,7 @@ import com.android.dialer.assisteddialing.ui.AssistedDialingSettingActivity;
 import com.android.dialer.calldetails.CallDetailsEntries.CallDetailsEntry;
 import com.android.dialer.callintent.CallInitiationType;
 import com.android.dialer.callintent.CallIntentBuilder;
+import com.android.dialer.callnotes.CallNoteDialog;
 import com.android.dialer.callrecord.CallRecordingDataStore;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.LogUtil;
@@ -53,6 +54,7 @@ import com.android.dialer.common.database.Selection;
 import com.android.dialer.glidephotomanager.PhotoInfo;
 import com.android.dialer.postcall.PostCall;
 import com.android.dialer.precall.PreCall;
+import com.android.dialer.reminder.CallbackReminderDialog;
 import com.android.dialer.rtt.RttTranscriptActivity;
 import com.android.dialer.rtt.RttTranscriptUtil;
 import com.android.dialer.theme.base.ThemeComponent;
@@ -72,6 +74,8 @@ import java.util.List;
  * CallDetailsActivity}.
  */
 abstract class CallDetailsActivityCommon extends BaseActivity {
+
+  private final ContactRingtonePicker ringtonePicker = new ContactRingtonePicker(this);
 
   public static final String EXTRA_PHONE_NUMBER = "phone_number";
   public static final String EXTRA_CAN_REPORT_CALLER_ID = "can_report_caller_id";
@@ -118,6 +122,21 @@ abstract class CallDetailsActivityCommon extends BaseActivity {
     Toolbar toolbar = findViewById(R.id.toolbar);
     toolbar.setTitle(R.string.call_details);
     toolbar.setNavigationOnClickListener(v -> finish());
+    toolbar.inflateMenu(R.menu.call_details_menu);
+    toolbar.setOnMenuItemClickListener(item -> {
+      String number = getNumber();
+      if (item.getItemId() == R.id.call_details_menu_ringtone) {
+        ringtonePicker.pick(number);
+        return true;
+      } else if (item.getItemId() == R.id.call_details_menu_note) {
+        CallNoteDialog.show(this, number, number, () -> {});
+        return true;
+      } else if (item.getItemId() == R.id.call_details_menu_reminder) {
+        CallbackReminderDialog.show(this, number, null);
+        return true;
+      }
+      return false;
+    });
     checkRttTranscriptAvailabilityListener =
         DialerExecutorComponent.get(this)
             .createUiListener(getSupportFragmentManager(), "Query RTT transcript availability");
