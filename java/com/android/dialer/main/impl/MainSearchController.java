@@ -174,6 +174,7 @@ public class MainSearchController implements SearchBarListener {
     } else if (!isSearchVisible()) {
       transaction.show(searchFragment);
     }
+    setMainContentVisible(false);
 
     // Show Dialpad
     if (dialpadFragment == null) {
@@ -337,6 +338,7 @@ public class MainSearchController implements SearchBarListener {
     updateStatusBarColor(android.R.attr.statusBarColor);
     toolbar.collapse(animate);
     activity.getSupportFragmentManager().beginTransaction().hide(searchFragment).commit();
+    setMainContentVisible(true);
 
     // Clear the dialpad so the phone number isn't persisted between search sessions.
     if (dialpadFragment != null) {
@@ -411,6 +413,7 @@ public class MainSearchController implements SearchBarListener {
     } else if (!isSearchVisible()) {
       transaction.show(searchFragment);
     }
+    setMainContentVisible(false);
 
     searchFragment.setQuery(query.orElse(""), CallInitiationType.Type.REGULAR_SEARCH);
 
@@ -541,7 +544,13 @@ public class MainSearchController implements SearchBarListener {
       // If the toolbar is slide up, that means the dialpad is showing. Thus we don't want to
       // request focus or we'll break physical/bluetooth keyboards typing.
       toolbar.expand(/* animate */ false, Optional.empty(), /* requestFocus */ !isSlideUp);
+      setMainContentVisible(false);
     }
+  }
+
+  private void setMainContentVisible(boolean visible) {
+    View mainContent = activity.findViewById(R.id.main_content);
+    mainContent.setVisibility(visible ? View.VISIBLE : View.INVISIBLE);
   }
 
   private void updateStatusBarColor(@AttrRes int colorAttribute) {
