@@ -19,7 +19,9 @@ package com.android.dialer.app.calllog;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
 import android.telecom.PhoneAccount;
@@ -154,8 +156,14 @@ public class PhoneCallDetailsHelper {
         int defaultColor = R.color.dialer_secondary_text_color;
         views.callAccountLabel.setTextColor(context.getResources().getColor(defaultColor,
                 context.getTheme()));
+        views.callAccountLabel.setBackground(null);
+        views.callAccountLabel.setPaddingRelative(0, 0, 0, 0);
       } else {
         views.callAccountLabel.setTextColor(color);
+        views.callAccountLabel.setBackground(createSimBadge(color));
+        int padding = Math.round(8 * resources.getDisplayMetrics().density);
+        int paddingY = Math.round(1 * resources.getDisplayMetrics().density);
+        views.callAccountLabel.setPaddingRelative(padding, paddingY, padding, paddingY);
       }
     } else {
       views.callAccountLabel.setVisibility(View.GONE);
@@ -177,6 +185,13 @@ public class PhoneCallDetailsHelper {
         details.isRead
             ? ThemeComponent.get(context).theme().getTextColorSecondary()
             : ThemeComponent.get(context).theme().getTextColorPrimary());
+  }
+
+  private GradientDrawable createSimBadge(int color) {
+    GradientDrawable badge = new GradientDrawable();
+    badge.setCornerRadius(resources.getDimension(R.dimen.expressive_pill_radius));
+    badge.setColor(Color.argb(0x2E, Color.red(color), Color.green(color), Color.blue(color)));
+    return badge;
   }
 
   private void setNameView(PhoneCallDetailsViews views, PhoneCallDetails details) {
