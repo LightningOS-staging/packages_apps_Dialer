@@ -29,11 +29,15 @@ import android.telecom.PhoneAccount;
 import android.telecom.PhoneAccountHandle;
 import android.telecom.TelecomManager;
 import android.telephony.TelephonyManager;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
@@ -60,6 +64,20 @@ public class DialerSettingsActivity extends BaseActivity implements
     preferences = PreferenceManager.getDefaultSharedPreferences(this.getApplicationContext());
 
     setContentView(R.layout.activity_settings);
+    setSupportActionBar(findViewById(R.id.settings_toolbar));
+    if (getSupportActionBar() != null) {
+      getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    }
+    getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+        new FragmentManager.FragmentLifecycleCallbacks() {
+          @Override
+          public void onFragmentViewCreated(@NonNull FragmentManager fm, @NonNull Fragment f,
+              @NonNull View v, @Nullable Bundle savedInstanceState) {
+            if (f instanceof PreferenceFragmentCompat) {
+              ExpressivePreferenceGroups.apply(((PreferenceFragmentCompat) f).getListView());
+            }
+          }
+        }, false);
 
     Intent intent = getIntent();
     Uri data = intent.getData();
@@ -102,6 +120,12 @@ public class DialerSettingsActivity extends BaseActivity implements
   }
 
   @Override
+  public boolean onSupportNavigateUp() {
+    getOnBackPressedDispatcher().onBackPressed();
+    return true;
+  }
+
+  @Override
   public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller,
                                            @NonNull Preference pref) {
     Fragment fragment = getSupportFragmentManager()
@@ -127,21 +151,24 @@ public class DialerSettingsActivity extends BaseActivity implements
         Preference displayOptions = new Preference(getContext());
         displayOptions.setTitle(R.string.display_options_title);
         displayOptions.setFragment(DisplayOptionsSettingsFragment.class.getName());
-        displayOptions.setIconSpaceReserved(false);
+        decorate(displayOptions, R.drawable.ic_settings_sort,
+            R.string.settings_summary_display_options);
         getPreferenceScreen().addPreference(displayOptions);
       }
 
       Preference appearanceSettings = new Preference(getContext());
       appearanceSettings.setTitle(R.string.appearance_title);
       appearanceSettings.setFragment(AppearanceSettingsFragment.class.getName());
-      appearanceSettings.setIconSpaceReserved(false);
+      decorate(appearanceSettings, R.drawable.ic_settings_palette,
+          R.string.settings_summary_appearance);
       getPreferenceScreen().addPreference(appearanceSettings);
 
       Preference soundSettings = new Preference(getContext());
       soundSettings.setTitle(R.string.sounds_and_vibration_title);
       soundSettings.setFragment(SoundSettingsFragment.class.getName());
       soundSettings.setViewId(R.id.settings_header_sounds_and_vibration);
-      soundSettings.setIconSpaceReserved(false);
+      decorate(soundSettings, R.drawable.quantum_ic_volume_up_vd_theme_24,
+          R.string.settings_summary_sounds);
       getPreferenceScreen().addPreference(soundSettings);
 
       Preference quickResponseSettings = new Preference(getContext());
@@ -149,13 +176,15 @@ public class DialerSettingsActivity extends BaseActivity implements
               new Intent(TelecomManager.ACTION_SHOW_RESPOND_VIA_SMS_SETTINGS);
       quickResponseSettings.setTitle(R.string.respond_via_sms_setting_title);
       quickResponseSettings.setIntent(quickResponseSettingsIntent);
-      quickResponseSettings.setIconSpaceReserved(false);
+      decorate(quickResponseSettings, R.drawable.quantum_ic_message_vd_theme_24,
+          R.string.settings_summary_quick_responses);
       getPreferenceScreen().addPreference(quickResponseSettings);
 
       final Preference lookupSettings = new Preference(getContext());
       lookupSettings.setTitle(R.string.lookup_settings_label);
       lookupSettings.setFragment(LookupSettingsFragment.class.getName());
-      lookupSettings.setIconSpaceReserved(false);
+      decorate(lookupSettings, R.drawable.quantum_ic_search_vd_theme_24,
+          R.string.settings_summary_lookup);
       getPreferenceScreen().addPreference(lookupSettings);
 
       TelephonyManager telephonyManager = getContext().getSystemService(TelephonyManager.class);
@@ -172,7 +201,8 @@ public class DialerSettingsActivity extends BaseActivity implements
 
         callSettings.setTitle(R.string.call_settings_label);
         callSettings.setIntent(callSettingsIntent);
-        callSettings.setIconSpaceReserved(false);
+        decorate(callSettings, R.drawable.quantum_ic_phone_vd_theme_24,
+            R.string.settings_summary_call_settings);
         getPreferenceScreen().addPreference(callSettings);
       } else {
         Preference phoneAccountSettings = new Preference(getContext());
@@ -181,7 +211,8 @@ public class DialerSettingsActivity extends BaseActivity implements
 
         phoneAccountSettings.setTitle(R.string.phone_account_settings_label);
         phoneAccountSettings.setIntent(phoneAccountSettingsIntent);
-        phoneAccountSettings.setIconSpaceReserved(false);
+        decorate(phoneAccountSettings, R.drawable.ic_settings_sim,
+            R.string.settings_summary_calling_accounts);
         getPreferenceScreen().addPreference(phoneAccountSettings);
       }
       if (BlockedNumberContract.canCurrentUserBlockNumbers(getContext())) {
@@ -189,7 +220,8 @@ public class DialerSettingsActivity extends BaseActivity implements
         blockedCalls.setTitle(R.string.manage_blocked_numbers_label);
         blockedCalls.setIntent(getContext().getSystemService(TelecomManager.class)
                 .createManageBlockedNumbersIntent());
-        blockedCalls.setIconSpaceReserved(false);
+        decorate(blockedCalls, R.drawable.quantum_ic_block_vd_theme_24,
+            R.string.settings_summary_blocked);
         getPreferenceScreen().addPreference(blockedCalls);
       }
 
@@ -203,9 +235,15 @@ public class DialerSettingsActivity extends BaseActivity implements
                 new Intent(TelecomManager.ACTION_SHOW_CALL_ACCESSIBILITY_SETTINGS);
         accessibilitySettings.setTitle(R.string.accessibility_settings_title);
         accessibilitySettings.setIntent(accessibilitySettingsIntent);
-        accessibilitySettings.setIconSpaceReserved(false);
+        decorate(accessibilitySettings, R.drawable.ic_settings_accessibility,
+            R.string.settings_summary_accessibility);
         getPreferenceScreen().addPreference(accessibilitySettings);
       }
+    }
+
+    private void decorate(Preference preference, @DrawableRes int icon, @StringRes int summary) {
+      preference.setIcon(icon);
+      preference.setSummary(summary);
     }
 
     @Override
@@ -263,7 +301,8 @@ public class DialerSettingsActivity extends BaseActivity implements
         bundle.putParcelable(VoicemailClient.PARAM_PHONE_ACCOUNT_HANDLE, soleAccount);
       }
       voicemailSettings.getExtras().putAll(bundle);
-      voicemailSettings.setIconSpaceReserved(false);
+      decorate(voicemailSettings, R.drawable.quantum_ic_voicemail_vd_theme_24,
+          R.string.settings_summary_voicemail);
       getPreferenceScreen().addPreference(voicemailSettings);
     }
 

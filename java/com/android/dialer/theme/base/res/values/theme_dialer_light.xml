@@ -96,6 +96,46 @@
 
   <style name="Dialer.Settings.PreferenceTheme" parent="@style/PreferenceThemeOverlay">
     <item name="switchPreferenceCompatStyle">@style/Dialer.SwitchPreferenceCompat</item>
+    <item name="preferenceStyle">@style/Dialer.Settings.Preference</item>
+    <item name="preferenceScreenStyle">@style/Dialer.Settings.PreferenceScreen</item>
+    <item name="preferenceCategoryStyle">@style/Dialer.Settings.PreferenceCategory</item>
+    <item name="switchPreferenceStyle">@style/Dialer.Settings.SwitchPreference</item>
+    <item name="checkBoxPreferenceStyle">@style/Dialer.Settings.CheckBoxPreference</item>
+    <item name="dialogPreferenceStyle">@style/Dialer.Settings.DialogPreference</item>
+    <item name="editTextPreferenceStyle">@style/Dialer.Settings.EditTextPreference</item>
+    <item name="preferenceFragmentCompatStyle">@style/Dialer.Settings.PreferenceFragment</item>
+  </style>
+
+  <style name="Dialer.Settings.Preference" parent="@style/Preference.Material">
+    <item name="android:layout">@layout/expressive_preference</item>
+  </style>
+
+  <style name="Dialer.Settings.PreferenceScreen" parent="@style/Preference.PreferenceScreen.Material">
+    <item name="android:layout">@layout/expressive_preference</item>
+  </style>
+
+  <style name="Dialer.Settings.PreferenceCategory" parent="@style/Preference.Category.Material">
+    <item name="android:layout">@layout/expressive_preference_category</item>
+  </style>
+
+  <style name="Dialer.Settings.SwitchPreference" parent="@style/Preference.SwitchPreference.Material">
+    <item name="android:layout">@layout/expressive_preference</item>
+  </style>
+
+  <style name="Dialer.Settings.CheckBoxPreference" parent="@style/Preference.CheckBoxPreference.Material">
+    <item name="android:layout">@layout/expressive_preference</item>
+  </style>
+
+  <style name="Dialer.Settings.DialogPreference" parent="@style/Preference.DialogPreference.Material">
+    <item name="android:layout">@layout/expressive_preference</item>
+  </style>
+
+  <style name="Dialer.Settings.EditTextPreference" parent="@style/Preference.DialogPreference.EditTextPreference.Material">
+    <item name="android:layout">@layout/expressive_preference</item>
+  </style>
+
+  <style name="Dialer.Settings.PreferenceFragment" parent="@style/PreferenceFragment.Material">
+    <item name="android:divider">@null</item>
   </style>
 
 

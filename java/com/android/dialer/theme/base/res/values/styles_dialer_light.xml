@@ -32,14 +32,42 @@
     <item name="android:textColorPrimary">@color/settings_text_color_primary</item>
     <!-- Setting description. -->
     <item name="android:textColorSecondary">@color/settings_text_color_secondary</item>
-    <item name="android:windowBackground">?android:attr/colorBackground</item>
+    <item name="android:windowBackground">@color/expressive_background</item>
     <item name="android:colorAccent">@color/dialer_theme_color</item>
     <item name="colorPrimary">@color/dialer_primary_color</item>
     <item name="colorPrimaryDark">@color/dialer_primary_color</item>
-    <item name="android:statusBarColor">@color/dialer_primary_color</item>
+    <item name="android:statusBarColor">@color/expressive_background</item>
+    <item name="android:forceDarkAllowed">false</item>
+    <item name="actionBarStyle">@style/Dialer.Settings.ActionBar</item>
     <item name="preferenceTheme">@style/Dialer.Settings.PreferenceTheme</item>
     <item name="android:switchStyle">@style/Dialer.Switch</item>
     <item name="android:dropDownSpinnerStyle">@style/Dialer.Settings.DropDownSpinnerStyle</item>
+  </style>
+
+  <style name="SettingsStyle.Expressive">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+  </style>
+
+  <style name="Dialer.Settings.ActionBar" parent="@style/DialerActionBarBaseStyle">
+    <item name="android:background">@color/expressive_background</item>
+    <item name="background">@color/expressive_background</item>
+    <item name="elevation">0dp</item>
+  </style>
+
+  <style name="Dialer.Settings.Toolbar" parent="@style/Widget.AppCompat.Toolbar">
+    <item name="titleTextAppearance">@style/Dialer.Settings.Toolbar.Title</item>
+    <item name="android:minHeight">72dp</item>
+  </style>
+
+  <style name="Dialer.Settings.Toolbar.Title" parent="@style/TextAppearance.AppCompat.Widget.ActionBar.Title">
+    <item name="android:fontFamily">@*android:string/config_headlineFontFamily</item>
+    <item name="android:textColor">@color/expressive_on_surface</item>
+    <item name="android:textSize">28sp</item>
+  </style>
+
+  <style name="Dialer.Settings.ToolbarTheme" parent="@style/ThemeOverlay.AppCompat.ActionBar">
+    <item name="colorControlNormal">@color/expressive_on_surface</item>
   </style>
 
   <!-- TODO(a bug): This is only actively used in empty_content_view.xml. Move it there. -->
@@ -58,6 +86,7 @@
 
   <style name="Dialer.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material">
     <item name="iconSpaceReserved">false</item>
+    <item name="android:layout">@layout/expressive_preference</item>
     <item name="android:widgetLayout">@layout/widget_switch_compat</item>
   </style>
 

@@ -93,4 +93,14 @@
   <string name="answer_track_remind">Remind</string>
   <string name="answer_track_silence">Silence ringer</string>
   <string name="answer_track_instructions">Slide Answer left · slide red right to decline</string>
+  <string name="settings_summary_display_options">Sort order and name format</string>
+  <string name="settings_summary_appearance">Pure black, background shapes and keypad</string>
+  <string name="settings_summary_sounds">Ringtone, vibration and call recording</string>
+  <string name="settings_summary_quick_responses">Messages to send when you decline a call</string>
+  <string name="settings_summary_lookup">Caller ID and reverse number lookup</string>
+  <string name="settings_summary_call_settings">Carrier and network call settings</string>
+  <string name="settings_summary_calling_accounts">SIM cards and calling accounts</string>
+  <string name="settings_summary_blocked">Numbers you never want to hear from</string>
+  <string name="settings_summary_voicemail">Notifications, greeting and PIN</string>
+  <string name="settings_summary_accessibility">TTY and hearing aid support</string>
 </resources>
