@@ -16,5 +16,5 @@
   <dimen name="expressive_call_button_width">136dp</dimen>
   <dimen name="expressive_title_text_size">52sp</dimen>
   <dimen name="expressive_section_text_size">13sp</dimen>
-  <dimen name="expressive_backdrop_blur_radius">48dp</dimen>
+  <dimen name="expressive_backdrop_blur_radius">14dp</dimen>
 </resources>

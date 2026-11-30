@@ -60,7 +60,8 @@
           android:accessibilityHeading="true"
           android:textSize="@dimen/expressive_title_text_size"
           android:letterSpacing="-0.03"
-          android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
+          android:fontFamily="@*android:string/config_headlineFontFamily"
+          android:textFontWeight="700"
           android:textColor="@color/expressive_on_surface"/>
 
       <FrameLayout
