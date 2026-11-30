@@ -95,4 +95,18 @@
     <item name="android:paddingStart">@dimen/button_horizontal_padding</item>
     <item name="android:textColor">@android:color/white</item>
   </style>
+
+  <style name="ExpressiveCardButton">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_height">44dp</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:gravity">center</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
+    <item name="android:paddingStart">8dp</item>
+    <item name="android:paddingEnd">8dp</item>
+    <item name="android:textSize">14sp</item>
+    <item name="android:fontFamily">@*android:string/config_headlineFontFamilyMedium</item>
+    <item name="android:foreground">?android:attr/selectableItemBackground</item>
+  </style>
 </resources>

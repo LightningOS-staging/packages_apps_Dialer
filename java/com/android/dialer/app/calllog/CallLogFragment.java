@@ -34,7 +34,10 @@ import android.os.Message;
 import android.provider.CallLog;
 import android.provider.CallLog.Calls;
 import android.provider.ContactsContract;
+import android.telephony.PhoneNumberUtils;
 import android.text.TextUtils;
+import android.text.format.DateUtils;
+import android.transition.TransitionManager;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -70,8 +73,11 @@ import com.android.dialer.database.CallLogQueryHandler;
 import com.android.dialer.database.CallLogQueryHandler.Listener;
 import com.android.dialer.location.GeoUtil;
 import com.android.dialer.oem.CequintCallerIdManager;
+import com.android.dialer.phonenumbercache.CallLogQuery;
 import com.android.dialer.phonenumbercache.ContactInfoHelper;
+import com.android.dialer.reminder.CallbackReminderDialog;
 import com.android.dialer.spam.SpamNumbers;
+import com.android.dialer.util.DialerUtils;
 import com.android.dialer.util.PermissionsUtil;
 import com.android.dialer.widget.EmptyContentView;
 import com.android.dialer.widget.EmptyContentView.OnEmptyViewActionButtonClickedListener;
@@ -148,6 +154,7 @@ public class CallLogFragment extends Fragment
   @Nullable private TextView filterMissedView;
   @Nullable private TextView filterRecordedView;
   @Nullable private TextView filterSpamView;
+  @Nullable private View missedCard;
   private int extraFilter = EXTRA_FILTER_NONE;
   private final ExecutorService filterExecutor = Executors.newSingleThreadExecutor();
   private final Handler filterHandler = new Handler(Looper.getMainLooper());
@@ -261,6 +268,7 @@ public class CallLogFragment extends Fragment
     }
     adapter.invalidatePositions();
     adapter.setLoading(false);
+    updateMissedCard(cursor);
     adapter.changeCursor(cursor);
     // This will update the state of the "Clear call log" menu item.
     getActivity().invalidateOptionsMenu();
@@ -346,6 +354,7 @@ public class CallLogFragment extends Fragment
     view.findViewById(R.id.call_log_filters).setVisibility(View.VISIBLE);
     filterAllView = view.findViewById(R.id.call_log_filter_all);
     filterMissedView = view.findViewById(R.id.call_log_filter_missed);
+    missedCard = view.findViewById(R.id.call_log_missed_card);
     filterRecordedView = view.findViewById(R.id.call_log_filter_recorded);
     filterSpamView = view.findViewById(R.id.call_log_filter_spam);
     filterAllView.setOnClickListener(
@@ -362,6 +371,62 @@ public class CallLogFragment extends Fragment
       }
     }
     updateFilterViews();
+  }
+
+  private void updateMissedCard(@Nullable Cursor cursor) {
+    if (missedCard == null) {
+      return;
+    }
+    if (cursor == null || extraFilter != EXTRA_FILTER_NONE || !cursor.moveToFirst()
+        || cursor.getInt(CallLogQuery.CALL_TYPE) != Calls.MISSED_TYPE
+        || cursor.getInt(CallLogQuery.IS_READ) != 0
+        || System.currentTimeMillis() - cursor.getLong(CallLogQuery.DATE)
+            > DateUtils.DAY_IN_MILLIS
+        || TextUtils.isEmpty(cursor.getString(CallLogQuery.NUMBER))) {
+      missedCard.setVisibility(View.GONE);
+      return;
+    }
+    Context context = missedCard.getContext();
+    long callId = cursor.getLong(CallLogQuery.ID);
+    String number = cursor.getString(CallLogQuery.NUMBER);
+    String name = cursor.getString(CallLogQuery.CACHED_NAME);
+    long date = cursor.getLong(CallLogQuery.DATE);
+    String displayName = TextUtils.isEmpty(name)
+        ? PhoneNumberUtils.formatNumber(number, GeoUtil.getCurrentCountryIso(context))
+        : name;
+    if (TextUtils.isEmpty(displayName)) {
+      displayName = number;
+    }
+
+    ((TextView) missedCard.findViewById(R.id.call_log_missed_card_name)).setText(displayName);
+    ((TextView) missedCard.findViewById(R.id.call_log_missed_card_time)).setText(
+        DateUtils.getRelativeTimeSpanString(
+            date, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS));
+    long[] callIds = {callId};
+    missedCard.findViewById(R.id.call_log_missed_card_dismiss).setOnClickListener(v -> {
+      CallLogAsyncTaskUtil.markCallAsRead(context, callIds);
+      hideMissedCard();
+    });
+    missedCard.findViewById(R.id.call_log_missed_card_call).setOnClickListener(v -> {
+      CallLogAsyncTaskUtil.markCallAsRead(context, callIds);
+      hideMissedCard();
+      DialerUtils.startActivityWithErrorToast(context,
+          IntentProvider.getReturnCallIntentProvider(number).getClickIntent(context));
+    });
+    missedCard.findViewById(R.id.call_log_missed_card_message).setOnClickListener(v ->
+        DialerUtils.startActivityWithErrorToast(context,
+            IntentProvider.getSendSmsIntentProvider(number).getClickIntent(context)));
+    String reminderName = name;
+    missedCard.findViewById(R.id.call_log_missed_card_remind).setOnClickListener(v ->
+        CallbackReminderDialog.show(context, number, reminderName));
+    missedCard.setVisibility(View.VISIBLE);
+  }
+
+  private void hideMissedCard() {
+    if (missedCard != null && missedCard.getVisibility() == View.VISIBLE) {
+      TransitionManager.beginDelayedTransition((ViewGroup) missedCard.getParent());
+      missedCard.setVisibility(View.GONE);
+    }
   }
 
   private void setFilter(int filterType, int extra) {

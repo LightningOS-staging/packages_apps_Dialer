@@ -61,4 +61,8 @@
   <string name="callback_reminder_title">Call back <xliff:g id="name">%1$s</xliff:g></string>
   <string name="callback_reminder_text">You asked to be reminded about this call</string>
   <string name="callback_reminder_call">Call back</string>
+  <string name="missed_card_label">Missed call</string>
+  <string name="missed_card_dismiss">Dismiss</string>
+  <string name="missed_card_call_back">Call back</string>
+  <string name="missed_card_message">Message</string>
 </resources>
