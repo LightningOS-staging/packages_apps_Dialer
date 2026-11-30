@@ -42,6 +42,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -128,6 +129,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
   // Dialpad and Search
   private MainDialpadFragmentHost dialpadFragmentHostInterface;
   private MainSearchController searchController;
+  private OnBackPressedCallback searchBackCallback;
   private MainOnDialpadQueryChangedListener onDialpadQueryChangedListener;
   private MainDialpadListener dialpadListener;
   private MainSearchFragmentListener searchFragmentListener;
@@ -254,6 +256,29 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
 
     searchController = getNewMainSearchController(bottomNav, fab, toolbar, snackbarContainer);
     toolbar.setSearchBarListener(searchController);
+    searchBackCallback =
+        new OnBackPressedCallback(false) {
+          @Override
+          public void handleOnBackPressed() {
+            if (!searchController.onBackPressed()) {
+              setEnabled(false);
+              activity.getOnBackPressedDispatcher().onBackPressed();
+            }
+          }
+        };
+    activity.getOnBackPressedDispatcher().addCallback(activity, searchBackCallback);
+    searchController.addOnSearchShowListener(
+        new MainSearchController.OnSearchShowListener() {
+          @Override
+          public void onSearchOpen() {
+            searchBackCallback.setEnabled(true);
+          }
+
+          @Override
+          public void onSearchClose() {
+            searchBackCallback.setEnabled(false);
+          }
+        });
 
     onDialpadQueryChangedListener = getNewOnDialpadQueryChangedListener(searchController);
     dialpadListener =
@@ -420,6 +445,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
       return;
     }
     callLogFragmentListener.onActivityResume();
+    searchBackCallback.setEnabled(searchController.isInSearch());
     // Start the thread that updates the smart dial database if the activity is recreated with a
     // language change.
     boolean forceUpdate =

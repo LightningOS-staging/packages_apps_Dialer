@@ -338,6 +338,7 @@
             android:name="com.android.dialer.main.impl.MainActivity"
             android:clearTaskOnLaunch="true"
             android:directBootAware="true"
+            android:enableOnBackInvokedCallback="true"
             android:exported="true"
             android:label="@string/main_activity_label"
             android:launchMode="singleTask"

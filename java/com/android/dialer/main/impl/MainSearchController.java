@@ -299,11 +299,7 @@ public class MainSearchController implements SearchBarListener {
    * @return true if #onBackPressed() handled to action.
    */
   public boolean onBackPressed() {
-    if (isDialpadVisible() && !TextUtils.isEmpty(dialpadFragment.getQuery())) {
-      LogUtil.i("MainSearchController.onBackPressed", "Dialpad visible with query");
-      hideDialpad(/* animate=*/ true);
-      return true;
-    } else if (isSearchVisible()) {
+    if (isSearchVisible()) {
       LogUtil.i("MainSearchController.onBackPressed", "Search is visible");
       closeSearch(true);
       return true;
@@ -560,6 +556,10 @@ public class MainSearchController implements SearchBarListener {
   private void updateStatusBarColor(@AttrRes int colorAttribute) {
       int color = DialerUtils.resolveColor(activity, colorAttribute);
       activity.getWindow().setStatusBarColor(color);
+  }
+
+  public void addOnSearchShowListener(OnSearchShowListener listener) {
+    onSearchShowListenerList.add(listener);
   }
 
   private void notifyListenersOnSearchOpen() {
