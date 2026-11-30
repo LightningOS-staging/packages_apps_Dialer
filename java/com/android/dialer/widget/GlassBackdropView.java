@@ -9,6 +9,7 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.RenderEffect;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
@@ -42,6 +43,9 @@ public class GlassBackdropView extends View {
   private final Drawable[] blobs = new Drawable[3];
   private final float[][] layout;
   private final float driftPx;
+  private final boolean showShapes;
+  private final boolean animateShapes;
+  private final boolean pureBlack;
 
   @Nullable private ValueAnimator animator;
   private float progress;
@@ -57,6 +61,9 @@ public class GlassBackdropView extends View {
     a.recycle();
 
     boolean call = style == STYLE_CALL;
+    showShapes = ExpressiveAppearance.isBackdropEnabled(context);
+    animateShapes = showShapes && ExpressiveAppearance.isBackdropMotionEnabled(context);
+    pureBlack = !call && ExpressiveAppearance.usePureBlack(context);
     layout = call ? CALL_LAYOUT : APP_LAYOUT;
     int[] colors =
         call
@@ -78,15 +85,19 @@ public class GlassBackdropView extends View {
     for (int i = 0; i < blobs.length; i++) {
       Drawable blob = context.getDrawable(shapes[i]).mutate();
       blob.setTint(context.getColor(colors[i]));
-      blob.setAlpha(call ? 210 : 255);
+      blob.setAlpha(call ? 210 : pureBlack ? 150 : 255);
       blobs[i] = blob;
     }
 
     driftPx = getResources().getDisplayMetrics().density * 24;
     float blur = getResources().getDimension(R.dimen.expressive_backdrop_blur_radius);
-    setRenderEffect(RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL));
+    setRenderEffect(RenderEffect.createBlurEffect(
+        blur, blur, pureBlack ? Shader.TileMode.CLAMP : Shader.TileMode.DECAL));
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     setForceDarkAllowed(false);
+    if (!showShapes && !pureBlack) {
+      setVisibility(GONE);
+    }
   }
 
   @Override
@@ -95,6 +106,12 @@ public class GlassBackdropView extends View {
     int width = getWidth();
     int height = getHeight();
     if (width == 0 || height == 0) {
+      return;
+    }
+    if (pureBlack) {
+      canvas.drawColor(Color.BLACK);
+    }
+    if (!showShapes) {
       return;
     }
     double angle = progress * Math.PI * 2;
@@ -128,7 +145,7 @@ public class GlassBackdropView extends View {
   }
 
   private void startAnimation() {
-    if (animator != null) {
+    if (animator != null || !animateShapes) {
       return;
     }
     animator = ValueAnimator.ofFloat(0f, 1f);

@@ -37,6 +37,7 @@ import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 
 import com.android.dialer.R;
+import com.android.dialer.widget.ExpressiveAppearance;
 
 /**
  * Custom class for dialpad buttons.
@@ -79,6 +80,7 @@ public class DialpadKeyButton extends FrameLayout {
   private float pressProgress;
   private float restRadius;
   private float pressedRadius;
+  private boolean squircle;
   private int restColor;
   private int pressedColor;
 
@@ -99,6 +101,7 @@ public class DialpadKeyButton extends FrameLayout {
     restColor = context.getColor(R.color.expressive_glass);
     pressedColor = context.getColor(R.color.expressive_primary_container);
     pressedRadius = 20 * density;
+    squircle = ExpressiveAppearance.useSquircleKeys(context);
     keyShape = new GradientDrawable();
     keyShape.setColor(restColor);
     keyShape.setStroke(
@@ -180,7 +183,13 @@ public class DialpadKeyButton extends FrameLayout {
     int keyWidth = (int) Math.min(w - 4 * density, keyHeight * 1.35f);
     int insetX = Math.max(0, (w - keyWidth) / 2);
     keyBackground.setLayerInset(0, insetX, insetY, insetX, insetY);
-    restRadius = keyHeight / 2f;
+    if (squircle) {
+      restRadius = 22 * density;
+      pressedRadius = keyHeight / 2f;
+    } else {
+      restRadius = keyHeight / 2f;
+      pressedRadius = 20 * density;
+    }
     applyPressProgress();
   }
 

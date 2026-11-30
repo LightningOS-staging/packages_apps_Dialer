@@ -91,6 +91,7 @@ import com.android.dialer.util.PermissionsUtil;
 import com.android.dialer.util.TransactionSafeActivity;
 import com.android.dialer.voicemailstatus.VisualVoicemailEnabledChecker;
 import com.android.dialer.voicemailstatus.VoicemailStatusHelper;
+import com.android.dialer.widget.ExpressiveAppearance;
 import com.android.voicemail.VoicemailComponent;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -119,6 +120,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
 
   // TODO(calderwoodra): change to AppCompatActivity once new speed dial ships
   private final TransactionSafeActivity activity;
+  private int appearanceVersion;
 
   // Contacts
   private MainOnContactSelectedListener onContactSelectedListener;
@@ -169,6 +171,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
   @Override
   public void onActivityCreate(Bundle savedInstanceState) {
     LogUtil.enterBlock("OldMainActivityPeer.onActivityCreate");
+    appearanceVersion = ExpressiveAppearance.getVersion(activity);
     setTheme();
     activity.setContentView(R.layout.main_activity);
     initUiListeners();
@@ -412,6 +415,10 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
   @Override
   public void onActivityResume() {
     LogUtil.enterBlock("MainBottomNavBarBottomNavTabListener.onActivityResume");
+    if (appearanceVersion != ExpressiveAppearance.getVersion(activity)) {
+      activity.recreate();
+      return;
+    }
     callLogFragmentListener.onActivityResume();
     // Start the thread that updates the smart dial database if the activity is recreated with a
     // language change.
