@@ -15,28 +15,85 @@
      limitations under the License.
 -->
 
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/calllog_frame"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
-    android:orientation="vertical">
-  <com.android.contacts.common.list.ViewPagerTabs
-      android:id="@+id/viewpager_header"
-      style="@style/DialtactsActionBarTabTextStyle"
+    android:background="@color/expressive_background"
+    android:forceDarkAllowed="false">
+
+  <com.android.dialer.widget.GlassBackdropView
       android:layout_width="match_parent"
-      android:layout_height="@dimen/tab_height"
-      android:layout_gravity="top"
-      android:elevation="@dimen/tab_elevation"
-      android:orientation="horizontal"
-      android:textAllCaps="false"/>
-  <androidx.viewpager.widget.ViewPager
-      android:id="@+id/call_log_pager"
+      android:layout_height="match_parent"/>
+
+  <LinearLayout
+      android:id="@+id/calllog_frame"
       android:layout_width="match_parent"
-      android:layout_height="0dp"
-      android:layout_weight="1"/>
-  <RelativeLayout
-      android:id="@+id/floating_action_button_container"
-      android:layout_width="0dp"
-      android:layout_height="0dp"/>
-</LinearLayout>
+      android:layout_height="match_parent"
+      android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/call_log_toolbar"
+        style="@style/Dialer.Settings.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:theme="@style/Dialer.Settings.ToolbarTheme"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="10dp">
+
+      <TextView
+          android:id="@+id/call_log_tab_all"
+          android:layout_width="wrap_content"
+          android:layout_height="40dp"
+          android:paddingStart="14dp"
+          android:paddingEnd="18dp"
+          android:gravity="center"
+          android:drawablePadding="6dp"
+          android:text="@string/call_log_all_title"
+          android:textSize="14sp"
+          android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+
+      <TextView
+          android:id="@+id/call_log_tab_missed"
+          android:layout_width="wrap_content"
+          android:layout_height="40dp"
+          android:layout_marginStart="3dp"
+          android:paddingStart="16dp"
+          android:paddingEnd="18dp"
+          android:gravity="center"
+          android:drawablePadding="6dp"
+          android:text="@string/call_log_missed_title"
+          android:textSize="14sp"
+          android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+
+      <TextView
+          android:id="@+id/call_log_tab_stats"
+          android:layout_width="wrap_content"
+          android:layout_height="40dp"
+          android:layout_marginStart="3dp"
+          android:paddingStart="16dp"
+          android:paddingEnd="18dp"
+          android:gravity="center"
+          android:drawablePadding="6dp"
+          android:text="@string/call_log_stats_title"
+          android:textSize="14sp"
+          android:fontFamily="@*android:string/config_headlineFontFamilyMedium"/>
+    </LinearLayout>
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/call_log_pager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <RelativeLayout
+        android:id="@+id/floating_action_button_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"/>
+  </LinearLayout>
+</FrameLayout>

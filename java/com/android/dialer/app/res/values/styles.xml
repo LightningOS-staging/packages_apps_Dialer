@@ -21,6 +21,15 @@
     <item name="android:navigationBarDividerColor">@null</item>
   </style>
 
+  <style name="DialtactsTheme.CallHistory">
+    <item name="windowActionBar">false</item>
+    <item name="windowNoTitle">true</item>
+    <item name="android:windowBackground">@color/expressive_background</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:forceDarkAllowed">false</item>
+  </style>
+
   <style name="TransparentTheme" parent="DialtactsTheme">
     <item name="android:alertDialogTheme">@style/AlertDialogTheme</item>
     <item name="android:windowBackground">@android:color/transparent</item>

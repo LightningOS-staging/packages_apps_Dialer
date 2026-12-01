@@ -17,6 +17,8 @@
 package com.android.dialer.app.calllog;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.provider.CallLog;
 import android.provider.CallLog.Calls;
@@ -24,6 +26,7 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.fragment.app.Fragment;
@@ -31,7 +34,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
-import com.android.contacts.common.list.ViewPagerTabs;
 import com.android.dialer.R;
 import com.android.dialer.callstats.CallStatsFragment;
 import com.android.dialer.callstats.DoubleDatePickerDialog;
@@ -49,7 +51,7 @@ public class CallLogActivity extends TransactionSafeActivity implements
   private static final int TAB_INDEX_STATS = 2;
   private static final int TAB_INDEX_COUNT = 3;
   private ViewPager viewPager;
-  private ViewPagerTabs viewPagerTabs;
+  private final TextView[] tabs = new TextView[TAB_INDEX_COUNT];
   private ViewPagerAdapter viewPagerAdapter;
   private CallLogFragment allCallsFragment;
   private CallLogFragment missedCallsFragment;
@@ -63,7 +65,7 @@ public class CallLogActivity extends TransactionSafeActivity implements
     super.onCreate(savedInstanceState);
 
     setContentView(R.layout.call_log_activity);
-    getWindow().setBackgroundDrawable(null);
+    setSupportActionBar(findViewById(R.id.call_log_toolbar));
 
     final ActionBar actionBar = getSupportActionBar();
     actionBar.setDisplayShowHomeEnabled(true);
@@ -93,10 +95,16 @@ public class CallLogActivity extends TransactionSafeActivity implements
     viewPager.setOffscreenPageLimit(1);
     viewPager.setOnPageChangeListener(this);
 
-    viewPagerTabs = findViewById(R.id.viewpager_header);
+    tabs[TAB_INDEX_ALL] = findViewById(R.id.call_log_tab_all);
+    tabs[TAB_INDEX_MISSED] = findViewById(R.id.call_log_tab_missed);
+    tabs[TAB_INDEX_STATS] = findViewById(R.id.call_log_tab_stats);
+    for (int i = 0; i < TAB_INDEX_COUNT; i++) {
+      final int index = i;
+      tabs[i].setOnClickListener(v -> viewPager.setCurrentItem(getRtlPosition(index)));
+    }
 
-    viewPagerTabs.setViewPager(viewPager);
     viewPager.setCurrentItem(startingTab);
+    updateTabs(getRtlPosition(startingTab));
 
     setupInsets(findViewById(R.id.calllog_frame));
   }
@@ -160,20 +168,49 @@ public class CallLogActivity extends TransactionSafeActivity implements
   }
 
   @Override
-  public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
-    viewPagerTabs.onPageScrolled(position, positionOffset, positionOffsetPixels);
-  }
+  public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {}
 
   @Override
   public void onPageSelected(int position) {
     updateMissedCalls(position);
     selectedPageIndex = position;
-    viewPagerTabs.onPageSelected(position);
+    updateTabs(getRtlPosition(position));
   }
 
   @Override
-  public void onPageScrollStateChanged(int state) {
-    viewPagerTabs.onPageScrollStateChanged(state);
+  public void onPageScrollStateChanged(int state) {}
+
+  private void updateTabs(int selected) {
+    for (int i = 0; i < TAB_INDEX_COUNT; i++) {
+      styleTab(tabs[i], i == selected, i == 0, i == TAB_INDEX_COUNT - 1);
+    }
+  }
+
+  private void styleTab(TextView view, boolean selected, boolean first, boolean last) {
+    float density = getResources().getDisplayMetrics().density;
+    float outer = 20 * density;
+    float inner = 6 * density;
+    boolean rtl = ViewUtil.isRtl();
+    float left = (rtl ? last : first) ? outer : inner;
+    float right = (rtl ? first : last) ? outer : inner;
+
+    GradientDrawable background = new GradientDrawable();
+    background.setCornerRadii(new float[] {left, left, right, right, right, right, left, left});
+    background.setColor(getColor(
+        selected ? R.color.expressive_selected_container : R.color.expressive_glass));
+    if (!selected) {
+      background.setStroke(
+          Math.max(1, (int) density), getColor(R.color.expressive_glass_stroke));
+    }
+    view.setBackground(background);
+
+    int textColor = getColor(
+        selected ? R.color.expressive_on_selected_container : R.color.expressive_on_surface);
+    view.setTextColor(textColor);
+    view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        selected ? R.drawable.quantum_ic_done_vd_theme_24 : 0, 0, 0, 0);
+    view.setCompoundDrawableTintList(ColorStateList.valueOf(textColor));
+    view.setSelected(selected);
   }
 
   @Override
