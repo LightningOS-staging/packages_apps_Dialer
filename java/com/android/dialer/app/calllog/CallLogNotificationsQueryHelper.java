@@ -297,7 +297,8 @@ public class CallLogNotificationsQueryHelper {
       Calls.PHONE_ACCOUNT_COMPONENT_NAME,
       Calls.PHONE_ACCOUNT_ID,
       Calls.COUNTRY_ISO,
-      Calls.DATE
+      Calls.DATE,
+      Calls.MISSED_REASON
     };
 
     private static final int ID_COLUMN_INDEX = 0;
