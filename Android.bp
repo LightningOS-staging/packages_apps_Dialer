@@ -103,6 +103,7 @@ android_app {
     libs: [
         "auto_value_annotations",
         "org.apache.http.legacy.stubs.system",
+        "telecom_module_flags-java",
     ],
     optimize: {
         proguard_flags_files: [
@@ -214,6 +215,7 @@ android_app {
     ],
     static_libs: [
         "android-common",
+        "com.android.internal.telephony.flags.telephony-flags-aconfig-java-export",
         "androidx.annotation_annotation",
         "androidx.appcompat_appcompat",
         "androidx.cardview_cardview",
