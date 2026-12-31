@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.speeddial;
 
@@ -175,7 +179,7 @@ public class SpeedDialFragment extends Fragment {
 
     // Setup our RecyclerView
     SpeedDialLayoutManager layoutManager =
-        new SpeedDialLayoutManager(getContext(), 3 /* spanCount */);
+        new SpeedDialLayoutManager(getContext(), 2 /* spanCount */);
     favoritesListener =
         new SpeedDialFavoritesListener(
             getActivity(),
@@ -194,7 +198,6 @@ public class SpeedDialFragment extends Fragment {
     RecyclerView recyclerView = rootLayout.findViewById(R.id.speed_dial_recycler_view);
     recyclerView.setLayoutManager(layoutManager);
     recyclerView.setAdapter(adapter);
-    recyclerView.addItemDecoration(new FavoritesPanelDecoration(getContext()));
 
     // Setup drag and drop touch helper
     ItemTouchHelper.Callback callback = new SpeedDialItemTouchHelperCallback(adapter);

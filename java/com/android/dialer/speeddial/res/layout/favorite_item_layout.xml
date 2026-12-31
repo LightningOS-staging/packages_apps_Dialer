@@ -14,29 +14,34 @@
  ~ See the License for the specific language governing permissions and
  ~ limitations under the License
  -->
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
-    android:layout_marginBottom="12dp">
+    android:layout_margin="4dp"
+    android:minHeight="150dp"
+    android:padding="14dp">
 
   <FrameLayout
       android:id="@+id/avatar_container"
       android:layout_width="wrap_content"
-      android:layout_height="96dp"
-      android:layout_gravity="center_horizontal"
+      android:layout_height="76dp"
+      android:layout_gravity="start"
       android:layout_marginBottom="4dp"
-      android:minWidth="104dp">
+      android:minWidth="80dp">
 
     <com.android.dialer.widget.ExpressiveShapeLayout
         android:id="@+id/avatar_shape"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:layout_gravity="center_horizontal"
-        app:expressiveShape="cookie">
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_gravity="start"
+        app:expressiveShape="circle">
 
       <QuickContactBadge
           android:id="@+id/avatar"
@@ -74,14 +79,14 @@
       android:id="@+id/name"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:layout_gravity="center_horizontal"
+      android:layout_gravity="start"
       android:layout_marginStart="4dp"
       android:layout_marginEnd="4dp"
       android:layout_marginTop="8dp"
       android:layout_marginBottom="1dp"
       android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
       android:textSize="15sp"
-      android:gravity="center_horizontal"
+      android:gravity="start"
       style="@style/Dialer.TextAppearance.Primary"
       android:textColor="@color/expressive_on_surface"/>
 
@@ -89,10 +94,10 @@
       android:id="@+id/phone_type"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:layout_gravity="center_horizontal"
+      android:layout_gravity="start"
       android:layout_marginStart="4dp"
       android:layout_marginEnd="4dp"
-      android:layout_marginBottom="17dp"
-      android:gravity="center_horizontal"
+      android:layout_marginBottom="0dp"
+      android:gravity="start"
       style="@style/Dialer.TextAppearance.Secondary"/>
 </LinearLayout>

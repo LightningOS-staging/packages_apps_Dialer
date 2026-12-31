@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.speeddial;
 
@@ -153,6 +157,7 @@ public final class SpeedDialAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         ((HeaderViewHolder) holder).showAddButton(false);
         return;
       case RowType.STARRED:
+        ((FavoritesViewHolder) holder).setFirstStarred(firstStarredPosition());
         ((FavoritesViewHolder) holder).bind(context, speedDialUiItems.get(position - 2));
         // Removed item might come back
         FrameLayout avatarContainer = ((FavoritesViewHolder) holder).getAvatarContainer();
@@ -218,6 +223,15 @@ public final class SpeedDialAdapter extends RecyclerView.Adapter<RecyclerView.Vi
     return ImmutableList.copyOf(speedDialUiItems);
   }
 
+  private int firstStarredPosition() {
+    for (int i = 0; i < getItemCount(); i++) {
+      if (getItemViewType(i) == RowType.STARRED) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
   public GridLayoutManager.SpanSizeLookup getSpanSizeLookup() {
     return new GridLayoutManager.SpanSizeLookup() {
       @Override
@@ -227,9 +241,9 @@ public final class SpeedDialAdapter extends RecyclerView.Adapter<RecyclerView.Vi
           case RowType.STARRED_HEADER:
           case RowType.SUGGESTION_HEADER:
           case RowType.REMOVE_VIEW:
-            return 3; // span the whole screen
+            return 2; // span the whole screen
           case RowType.STARRED:
-            return 1; // span 1/3 of the screen
+            return position == firstStarredPosition() ? 2 : 1;
           default:
             throw Assert.createIllegalStateFailException(
                 "Invalid row type: " + positionToRowTypeMap.get(position));

@@ -14,10 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.speeddial;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.drawable.GradientDrawable;
 import android.provider.ContactsContract.Contacts;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -34,6 +40,7 @@ import com.android.dialer.R;
 import com.android.dialer.common.Assert;
 import com.android.dialer.glidephotomanager.GlidePhotoManagerComponent;
 import com.android.dialer.glidephotomanager.PhotoInfo;
+import com.android.dialer.lettertile.LetterTileDrawable;
 import com.android.dialer.speeddial.database.SpeedDialEntry.Channel;
 import com.android.dialer.speeddial.draghelper.SpeedDialFavoritesViewHolderOnTouchListener;
 import com.android.dialer.speeddial.loader.SpeedDialUiItem;
@@ -55,6 +62,7 @@ public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
   private final ExpressiveShapeLayout avatarShape;
 
   private SpeedDialUiItem speedDialUiItem;
+  private int firstStarred = -1;
 
   public FavoritesViewHolder(View view, ItemTouchHelper helper, FavoriteContactsListener listener) {
     super(view);
@@ -78,7 +86,7 @@ public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
     Assert.checkArgument(speedDialUiItem.isStarred());
 
     nameView.setText(speedDialUiItem.name());
-    avatarShape.setShape(ExpressiveShapeLayout.shapeForKey(speedDialUiItem.lookupKey()));
+    applyTile(context, speedDialUiItem.name());
 
     Channel channel = speedDialUiItem.defaultChannel();
     if (channel == null) {
@@ -105,6 +113,31 @@ public class FavoritesViewHolder extends RecyclerView.ViewHolder implements
                     Contacts.getLookupUri(speedDialUiItem.contactId(), speedDialUiItem.lookupKey())
                         .toString())
                 .build());
+  }
+
+  private void applyTile(Context context, String name) {
+    boolean night =
+        (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+    float density = context.getResources().getDisplayMetrics().density;
+    GradientDrawable tile = new GradientDrawable();
+    tile.setColor(LetterTileDrawable.tint(name, night));
+    tile.setCornerRadius(32 * density);
+    itemView.setBackground(tile);
+    nameView.setTextColor(LetterTileDrawable.ink(name, night));
+    phoneType.setTextColor(LetterTileDrawable.ink(name, night));
+
+    boolean big = getBindingAdapterPosition() == firstStarred;
+    int size = Math.round((big ? 120 : 76) * density);
+    avatarShape.getLayoutParams().width = size;
+    avatarShape.getLayoutParams().height = size;
+    avatarContainer.getLayoutParams().height = size;
+    avatarShape.requestLayout();
+    nameView.setTextSize(big ? 22 : 16);
+  }
+
+  void setFirstStarred(int position) {
+    firstStarred = position;
   }
 
   @Override
