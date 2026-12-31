@@ -38,6 +38,7 @@ import android.widget.FrameLayout;
 
 import com.android.dialer.R;
 import com.android.dialer.widget.ExpressiveAppearance;
+import com.android.dialer.widget.MaterialShape;
 
 /**
  * Custom class for dialpad buttons.
@@ -98,14 +99,21 @@ public class DialpadKeyButton extends FrameLayout {
 
   private void initKeyBackground(Context context) {
     float density = context.getResources().getDisplayMetrics().density;
-    restColor = context.getColor(R.color.expressive_glass);
+    restColor =
+        MaterialShape.fill(
+            context.getColor(R.color.expressive_glass),
+            context.getColor(R.color.expressive_background));
     pressedColor = context.getColor(R.color.expressive_primary_container);
     pressedRadius = 20 * density;
     squircle = ExpressiveAppearance.useSquircleKeys(context);
-    keyShape = new GradientDrawable();
-    keyShape.setColor(restColor);
-    keyShape.setStroke(
+    MaterialShape shape = new MaterialShape();
+    shape.setStroke(
         Math.max(1, Math.round(density)), context.getColor(R.color.expressive_glass_stroke));
+    shape.apply(
+        context.getResources(),
+        context.getColor(R.color.expressive_glass),
+        context.getColor(R.color.expressive_background));
+    keyShape = shape;
     keyBackground =
         new RippleDrawable(
             ColorStateList.valueOf(context.getColor(R.color.expressive_glass_pressed)),

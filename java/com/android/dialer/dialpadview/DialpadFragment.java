@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.dialpadview;
 
@@ -447,6 +451,13 @@ public class DialpadFragment extends Fragment
 
     floatingActionButton = fragmentView.findViewById(R.id.dialpad_floating_action_button);
     floatingActionButton.setOnClickListener(this);
+    View sideDelete = fragmentView.findViewById(R.id.dialpad_delete);
+    if (sideDelete != null) {
+      sideDelete.setOnClickListener(this);
+      sideDelete.setOnLongClickListener(this);
+      fragmentView.findViewById(R.id.dialpad_voicemail).setOnClickListener(this);
+      dialpadView.findViewById(R.id.deleteButton).setVisibility(View.GONE);
+    }
     floatingActionButtonController =
         new FloatingActionButtonController(getActivity(), floatingActionButton);
     Trace.endSection();
@@ -1024,7 +1035,9 @@ public class DialpadFragment extends Fragment
     if (resId == R.id.dialpad_floating_action_button) {
       view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
       handleDialButtonPressed();
-    } else if (resId == R.id.deleteButton) {
+    } else if (resId == R.id.dialpad_voicemail) {
+      dialVoicemail();
+    } else if (resId == R.id.deleteButton || resId == R.id.dialpad_delete) {
       keyPressed(KeyEvent.KEYCODE_DEL);
     } else if (resId == R.id.digits) {
       if (!isDigitsEmpty()) {
@@ -1037,11 +1050,44 @@ public class DialpadFragment extends Fragment
     }
   }
 
+  private void dialVoicemail() {
+    List<PhoneAccountHandle> subscriptionAccountHandles =
+        TelecomUtil.getSubscriptionPhoneAccounts(getActivity());
+    boolean hasUserSelectedDefault =
+        subscriptionAccountHandles.contains(
+            TelecomUtil.getDefaultOutgoingPhoneAccount(
+                getActivity(), PhoneAccount.SCHEME_VOICEMAIL));
+    boolean needsAccountDisambiguation =
+        subscriptionAccountHandles.size() > 1 && !hasUserSelectedDefault;
+
+    if (needsAccountDisambiguation || isVoicemailAvailable()) {
+      // On a multi-SIM phone, if the user has not selected a default
+      // subscription, initiate a call to voicemail so they can select an account
+      // from the "Call with" dialog.
+      callVoicemail();
+    } else if (getActivity() != null) {
+      // Voicemail is unavailable maybe because Airplane mode is turned on.
+      // Check the current status and show the most appropriate error message.
+      final boolean isAirplaneModeOn = Settings.Global.getInt(
+              getActivity().getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
+      if (isAirplaneModeOn) {
+        DialogFragment dialogFragment =
+            ErrorDialogFragment.newInstance(R.string.dialog_voicemail_airplane_mode_message);
+        dialogFragment.show(getParentFragmentManager(),
+                "voicemail_request_during_airplane_mode");
+      } else {
+        DialogFragment dialogFragment =
+            ErrorDialogFragment.newInstance(R.string.dialog_voicemail_not_ready_message);
+        dialogFragment.show(getParentFragmentManager(), "voicemail_not_ready");
+      }
+    }
+  }
+
   @Override
   public boolean onLongClick(View view) {
     final Editable digits = this.digits.getText();
     final int id = view.getId();
-    if (id == R.id.deleteButton) {
+    if (id == R.id.deleteButton || id == R.id.dialpad_delete) {
       digits.clear();
       return true;
     } else if (id == R.id.one) {
@@ -1055,36 +1101,7 @@ public class DialpadFragment extends Fragment
         removePreviousDigitIfPossible('1');
         removePreviousDigitIfPossible('1');
 
-        List<PhoneAccountHandle> subscriptionAccountHandles =
-            TelecomUtil.getSubscriptionPhoneAccounts(getActivity());
-        boolean hasUserSelectedDefault =
-            subscriptionAccountHandles.contains(
-                TelecomUtil.getDefaultOutgoingPhoneAccount(
-                    getActivity(), PhoneAccount.SCHEME_VOICEMAIL));
-        boolean needsAccountDisambiguation =
-            subscriptionAccountHandles.size() > 1 && !hasUserSelectedDefault;
-
-        if (needsAccountDisambiguation || isVoicemailAvailable()) {
-          // On a multi-SIM phone, if the user has not selected a default
-          // subscription, initiate a call to voicemail so they can select an account
-          // from the "Call with" dialog.
-          callVoicemail();
-        } else if (getActivity() != null) {
-          // Voicemail is unavailable maybe because Airplane mode is turned on.
-          // Check the current status and show the most appropriate error message.
-          final boolean isAirplaneModeOn = Settings.Global.getInt(
-                  getActivity().getContentResolver(), Settings.Global.AIRPLANE_MODE_ON, 0) != 0;
-          if (isAirplaneModeOn) {
-            DialogFragment dialogFragment =
-                ErrorDialogFragment.newInstance(R.string.dialog_voicemail_airplane_mode_message);
-            dialogFragment.show(getParentFragmentManager(),
-                    "voicemail_request_during_airplane_mode");
-          } else {
-            DialogFragment dialogFragment =
-                ErrorDialogFragment.newInstance(R.string.dialog_voicemail_not_ready_message);
-            dialogFragment.show(getParentFragmentManager(), "voicemail_not_ready");
-          }
-        }
+        dialVoicemail();
         return true;
       }
       return false;

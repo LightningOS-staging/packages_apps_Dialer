@@ -14,6 +14,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 <view
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -58,7 +62,7 @@
 
   <com.android.dialer.widget.PillFloatingActionButton
       android:id="@+id/dialpad_floating_action_button"
-      android:layout_width="@dimen/expressive_call_button_width"
+      android:layout_width="128dp"
       android:layout_height="72dp"
       android:layout_above="@id/dialpad_floating_action_button_margin_bottom"
       android:layout_centerHorizontal="true"
@@ -71,4 +75,32 @@
       app:backgroundTint="@color/expressive_primary"
       app:shapeAppearanceOverlay="@style/ExpressivePillShape"
       app:elevation="@dimen/floating_action_button_translation_z"/>
+  <ImageButton
+      android:id="@+id/dialpad_voicemail"
+      android:layout_width="96dp"
+      android:layout_height="72dp"
+      android:layout_above="@id/dialpad_floating_action_button_margin_bottom"
+      android:layout_toStartOf="@id/dialpad_floating_action_button"
+      android:layout_marginEnd="8dp"
+      android:background="@drawable/expressive_keypad_side"
+      android:contentDescription="@string/tab_title_voicemail"
+      android:elevation="@dimen/floating_action_button_translation_z"
+      android:scaleType="center"
+      android:src="@drawable/quantum_ic_voicemail_vd_theme_24"
+      android:tint="@color/expressive_on_surface" />
+
+  <ImageButton
+      android:id="@+id/dialpad_delete"
+      android:layout_width="96dp"
+      android:layout_height="72dp"
+      android:layout_above="@id/dialpad_floating_action_button_margin_bottom"
+      android:layout_toEndOf="@id/dialpad_floating_action_button"
+      android:layout_marginStart="8dp"
+      android:background="@drawable/expressive_keypad_side"
+      android:contentDescription="@string/description_delete_button"
+      android:elevation="@dimen/floating_action_button_translation_z"
+      android:scaleType="center"
+      android:src="@drawable/quantum_ic_backspace_vd_theme_24"
+      android:tint="@color/expressive_on_surface" />
+
 </view>
