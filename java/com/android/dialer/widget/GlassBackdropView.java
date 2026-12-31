@@ -7,6 +7,7 @@ package com.android.dialer.widget;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -49,6 +50,7 @@ public class GlassBackdropView extends View {
 
   @Nullable private ValueAnimator animator;
   private float progress;
+  private int callerFill;
 
   public GlassBackdropView(Context context) {
     this(context, null);
@@ -61,7 +63,9 @@ public class GlassBackdropView extends View {
     a.recycle();
 
     boolean call = style == STYLE_CALL;
-    showShapes = ExpressiveAppearance.isBackdropEnabled(context);
+    int material = MaterialShape.material();
+    showShapes =
+        material != MaterialShape.SOLID && ExpressiveAppearance.isBackdropEnabled(context);
     animateShapes = showShapes && ExpressiveAppearance.isBackdropMotionEnabled(context);
     pureBlack = !call && ExpressiveAppearance.usePureBlack(context);
     layout = call ? CALL_LAYOUT : APP_LAYOUT;
@@ -85,19 +89,39 @@ public class GlassBackdropView extends View {
     for (int i = 0; i < blobs.length; i++) {
       Drawable blob = context.getDrawable(shapes[i]).mutate();
       blob.setTint(context.getColor(colors[i]));
-      blob.setAlpha(call ? 210 : pureBlack ? 150 : 255);
+      blob.setAlpha(call ? 210 : pureBlack || material == MaterialShape.LIQUID ? 160 : 255);
       blobs[i] = blob;
     }
 
     driftPx = getResources().getDisplayMetrics().density * 24;
     float blur = getResources().getDimension(R.dimen.expressive_backdrop_blur_radius);
-    setRenderEffect(RenderEffect.createBlurEffect(
-        blur, blur, pureBlack ? Shader.TileMode.CLAMP : Shader.TileMode.DECAL));
+    if (material != MaterialShape.LIQUID) {
+      setRenderEffect(RenderEffect.createBlurEffect(
+          blur, blur, pureBlack ? Shader.TileMode.CLAMP : Shader.TileMode.DECAL));
+    }
     setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     setForceDarkAllowed(false);
     if (!showShapes && !pureBlack) {
       setVisibility(GONE);
     }
+  }
+
+  public void setCaller(@Nullable String caller) {
+    if (caller == null || caller.isEmpty() || !ExpressiveAppearance.useCallerColors(getContext())) {
+      return;
+    }
+    boolean night =
+        (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
+    float hue = Math.floorMod(caller.hashCode(), 360);
+    for (int i = 0; i < blobs.length; i++) {
+      blobs[i].setTint(
+          Color.HSVToColor(
+              new float[] {(hue + i * 40) % 360, night ? 0.6f : 0.36f, night ? 0.55f : 1f}));
+    }
+    callerFill = Color.HSVToColor(new float[] {hue, night ? 0.55f : 0.2f, night ? 0.2f : 1f});
+    setVisibility(VISIBLE);
+    invalidate();
   }
 
   @Override
@@ -110,6 +134,9 @@ public class GlassBackdropView extends View {
     }
     if (pureBlack) {
       canvas.drawColor(Color.BLACK);
+    }
+    if (callerFill != 0) {
+      canvas.drawColor(callerFill);
     }
     if (!showShapes) {
       return;

@@ -15,6 +15,7 @@ public final class ExpressiveAppearance {
   public static final String KEY_BACKDROP = "expressive_backdrop";
   public static final String KEY_BACKDROP_MOTION = "expressive_backdrop_motion";
   public static final String KEY_KEY_SHAPE = "expressive_key_shape";
+  public static final String KEY_CALLER_COLORS = "expressive_caller_colors";
   public static final String KEY_SHAPE_PILL = "pill";
   public static final String KEY_SHAPE_SQUIRCLE = "squircle";
 
@@ -35,6 +36,10 @@ public final class ExpressiveAppearance {
 
   public static boolean isBackdropMotionEnabled(Context context) {
     return prefs(context).getBoolean(KEY_BACKDROP_MOTION, true);
+  }
+
+  public static boolean useCallerColors(Context context) {
+    return prefs(context).getBoolean(KEY_CALLER_COLORS, true);
   }
 
   public static boolean useSquircleKeys(Context context) {
