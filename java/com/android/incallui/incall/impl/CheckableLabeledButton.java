@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.incallui.incall.impl;
 
@@ -87,25 +91,25 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     int paddingSize = getResources().getDimensionPixelOffset(R.dimen.incall_button_padding);
     setPadding(paddingSize, paddingSize, paddingSize, paddingSize);
 
-    int iconSize = getResources().getDimensionPixelSize(R.dimen.incall_labeled_button_size);
-    int iconWidth = Math.round(iconSize * 1.3f);
     int imageSize = getResources().getDimensionPixelSize(R.dimen.incall_labeled_button_icon_size);
-    int iconPadding = (iconSize - imageSize) / 2;
-    int iconHorizontalPadding = (iconWidth - imageSize) / 2;
+    int iconPadding = imageSize / 6;
 
     iconView = new ImageView(context, null, android.R.style.Widget_Material_Button_Colored);
     LayoutParams iconParams = generateDefaultLayoutParams();
-    iconParams.width = iconWidth;
-    iconParams.height = iconSize;
+    iconParams.width = imageSize;
+    iconParams.height = imageSize;
     iconView.setLayoutParams(iconParams);
-    iconView.setPadding(iconHorizontalPadding, iconPadding, iconHorizontalPadding, iconPadding);
+    iconView.setPadding(iconPadding, iconPadding, iconPadding, iconPadding);
     iconView.setImageDrawable(icon);
     iconView.setImageTintMode(Mode.SRC_IN);
     iconView.setImageTintList(
         getResources().getColorStateList(R.color.incall_button_icon, context.getTheme()));
 
-    iconView.setBackground(
+    iconView.setBackground(null);
+    setBackground(
         getResources().getDrawable(R.drawable.incall_button_background, context.getTheme()));
+    setGravity(Gravity.CENTER);
+    setMinimumHeight(Math.round(90 * getResources().getDisplayMetrics().density));
     iconView.setDuplicateParentStateEnabled(true);
     iconView.setElevation(getResources().getDimension(R.dimen.incall_button_elevation));
     iconView.setStateListAnimator(
@@ -121,6 +125,8 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
     labelView.setLayoutParams(labelParams);
     labelView.setTextAppearance(R.style.Dialer_Incall_TextAppearance_Label);
     labelView.setText(labelText);
+    labelView.setTextColor(
+        getResources().getColorStateList(R.color.incall_button_icon, context.getTheme()));
     labelView.setSingleLine();
     labelView.setMaxEms(9);
     labelView.setEllipsize(TruncateAt.END);
@@ -169,7 +175,7 @@ public class CheckableLabeledButton extends LinearLayout implements Checkable {
 
   /** Shows or hides a little down arrow to indicate that the button will pop up a menu. */
   public void setShouldShowMoreIndicator(boolean shouldShow) {
-    iconView.setBackground(shouldShow ? backgroundMore : background);
+    setBackground(shouldShow ? backgroundMore : background);
   }
 
   @Override
