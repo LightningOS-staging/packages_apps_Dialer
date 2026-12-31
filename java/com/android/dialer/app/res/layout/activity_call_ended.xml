@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/call_ended_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+  <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="32dp">
+
+      <ImageView
+          android:id="@+id/call_ended_avatar"
+          android:layout_width="150dp"
+          android:layout_height="150dp"
+          android:importantForAccessibility="no"/>
+
+      <TextView
+          android:id="@+id/call_ended_name"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="16dp"
+          android:gravity="center"
+          android:fontFamily="@*android:string/config_headlineFontFamily"
+          android:textFontWeight="700"
+          android:textSize="40sp"/>
+
+      <TextView
+          android:id="@+id/call_ended_status"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="8dp"
+          android:textSize="14sp"/>
+    </LinearLayout>
+  </ScrollView>
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/call_ended_note"
+            android:layout_width="0dp"
+            android:layout_height="82dp"
+            android:layout_weight="1"
+            android:layout_marginStart="0dp"
+            android:background="@drawable/expressive_glass_pill"
+            android:drawableTop="@drawable/ic_expressive_note"
+            android:drawableTint="@color/expressive_on_surface"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="10dp"
+            android:text="@string/call_ended_note"
+            android:textColor="@color/expressive_on_surface"
+            android:textSize="12sp"/>
+
+        <TextView
+            android:id="@+id/call_ended_reminder"
+            android:layout_width="0dp"
+            android:layout_height="82dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/expressive_glass_pill"
+            android:drawableTop="@drawable/ic_expressive_alarm"
+            android:drawableTint="@color/expressive_on_surface"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="10dp"
+            android:text="@string/callback_reminder_action"
+            android:textColor="@color/expressive_on_surface"
+            android:textSize="12sp"/>
+
+        <TextView
+            android:id="@+id/call_ended_recording"
+            android:layout_width="0dp"
+            android:layout_height="82dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/expressive_glass_pill"
+            android:drawableTop="@drawable/quantum_ic_play_arrow_vd_theme_24"
+            android:drawableTint="@color/expressive_on_surface"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="10dp"
+            android:text="@string/call_ended_recording"
+            android:textColor="@color/expressive_on_surface"
+            android:textSize="12sp"/>
+
+  </LinearLayout>
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="8dp"
+      android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/call_ended_again"
+            android:layout_width="0dp"
+            android:layout_height="64dp"
+            android:layout_weight="1"
+            android:layout_marginStart="0dp"
+            android:background="@drawable/expressive_primary_pill"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/call_ended_again"
+            android:textColor="@color/expressive_on_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/call_ended_done"
+            android:layout_width="0dp"
+            android:layout_height="64dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/expressive_glass_pill"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:text="@string/call_ended_done"
+            android:textColor="@color/expressive_on_surface"
+            android:textSize="16sp"
+            android:textStyle="bold"/>
+
+  </LinearLayout>
+</LinearLayout>
