@@ -72,6 +72,8 @@
   <string name="appearance_backdrop_summary">Show soft coloured shapes behind the glass</string>
   <string name="appearance_backdrop_motion">Animate background shapes</string>
   <string name="appearance_backdrop_motion_summary">Let the shapes drift and turn slowly</string>
+  <string name="appearance_caller_colors">Tint call screens per contact</string>
+  <string name="appearance_caller_colors_summary">Color follows the caller</string>
   <string name="appearance_key_shape">Dialpad key shape</string>
   <string name="appearance_key_shape_pill">Pill</string>
   <string name="appearance_key_shape_squircle">Rounded square</string>
@@ -103,4 +105,10 @@
   <string name="settings_summary_blocked">Numbers you never want to hear from</string>
   <string name="settings_summary_voicemail">Notifications, greeting and PIN</string>
   <string name="settings_summary_accessibility">TTY and hearing aid support</string>
+  <string name="call_ended_title">Call ended</string>
+  <string name="call_ended_status">Call ended \u00b7 %1$s</string>
+  <string name="call_ended_note">Add note</string>
+  <string name="call_ended_recording">Recording</string>
+  <string name="call_ended_again">Call again</string>
+  <string name="call_ended_done">Done</string>
 </resources>
