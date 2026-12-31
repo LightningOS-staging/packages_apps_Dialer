@@ -14,12 +14,16 @@
  ~ See the License for the specific language governing permissions and
  ~ limitations under the License
  -->
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 <FrameLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
   xmlns:tools="http://schemas.android.com/tools"
   android:layout_width="match_parent"
   android:layout_height="wrap_content"
-  android:background="#CC212121">
+  android:background="@color/expressive_call_glass">
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -34,6 +38,7 @@
       android:layout_width="18dp"
       android:layout_height="18dp"
       android:src="@drawable/quantum_ic_phone_paused_vd_theme_24"
+      android:tint="@color/expressive_call_on_surface"
       android:contentDescription="@null"/>
 
     <TextView
@@ -46,14 +51,14 @@
       android:layout_marginEnd="24dp"
       android:ellipsize="end"
       android:singleLine="true"
-      android:textColor="@android:color/white"
+      android:textColor="@color/expressive_call_on_surface"
       tools:text="Jake Peralta Really Longname"/>
 
     <TextView
       style="@style/Dialer.Incall.TextAppearance"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:textColor="@android:color/white"
+      android:textColor="@color/expressive_call_on_surface"
       android:text="@string/incall_on_hold"/>
   </LinearLayout>
 </FrameLayout>
