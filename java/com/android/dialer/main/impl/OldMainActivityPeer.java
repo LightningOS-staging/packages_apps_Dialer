@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.main.impl;
 
@@ -256,6 +260,9 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
 
     searchController = getNewMainSearchController(bottomNav, fab, toolbar, snackbarContainer);
     toolbar.setSearchBarListener(searchController);
+    activity
+        .findViewById(R.id.search_button)
+        .setOnClickListener(v -> searchController.onSearchBarClicked());
     searchBackCallback =
         new OnBackPressedCallback(false) {
           @Override

@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.main.impl;
 
@@ -252,10 +256,12 @@ public class MainSearchController implements SearchBarListener {
   }
 
   private void hideBottomNav() {
+    activity.findViewById(R.id.search_button).setVisibility(View.GONE);
     bottomNav.setVisibility(View.GONE);
   }
 
   private void showBottomNav() {
+    activity.findViewById(R.id.search_button).setVisibility(View.VISIBLE);
     bottomNav.setVisibility(View.VISIBLE);
   }
 
