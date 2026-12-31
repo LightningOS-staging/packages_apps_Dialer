@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.incallui.contactgrid;
 
@@ -42,6 +46,7 @@ import com.android.dialer.common.LogUtil;
 import com.android.dialer.glidephotomanager.GlidePhotoManagerComponent;
 import com.android.dialer.glidephotomanager.PhotoInfo;
 import com.android.dialer.widget.BidiTextView;
+import com.android.dialer.widget.GlassBackdropView;
 import com.android.incallui.incall.protocol.ContactPhotoType;
 import com.android.incallui.incall.protocol.PrimaryCallState;
 import com.android.incallui.incall.protocol.PrimaryInfo;
@@ -160,9 +165,20 @@ public class ContactGridManager {
 
   public void setPrimary(PrimaryInfo primaryInfo) {
     this.primaryInfo = primaryInfo;
+    tintBackdrop();
     updatePrimaryNameAndPhoto();
     updateBottomRow();
     updateDeviceNumberRow();
+  }
+
+  private void tintBackdrop() {
+    View backdrop =
+        contactNameTextView.getRootView().findViewById(R.id.incall_glass_backdrop);
+    if (backdrop instanceof GlassBackdropView) {
+      ((GlassBackdropView) backdrop)
+          .setCaller(
+              TextUtils.isEmpty(primaryInfo.name()) ? primaryInfo.number() : primaryInfo.name());
+    }
   }
 
   public void setCallState(PrimaryCallState primaryCallState) {
