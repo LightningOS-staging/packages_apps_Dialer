@@ -14,11 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.lettertile;
 
 import android.content.res.Resources;
-import android.content.res.TypedArray;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Bitmap.Config;
 import android.graphics.Canvas;
@@ -26,12 +30,14 @@ import android.graphics.ColorFilter;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Paint.Align;
+import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.telecom.TelecomManager;
 import android.text.TextUtils;
 
+import android.graphics.Color;
 import androidx.annotation.IntDef;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -93,11 +99,11 @@ public class LetterTileDrawable extends Drawable {
   private final Paint paint = new Paint();
 
   private final Rect rect = new Rect();
-  private final char[] firstChar = new char[1];
-
-  /** Letter tile */
-  @NonNull
-  private final TypedArray colors;
+  private final char[] firstChar = new char[2];
+  private final Path shapePath = new Path();
+  private final boolean night;
+  private String seed;
+  private char second;
 
   private final int spamColor;
   private final int defaultColor;
@@ -120,7 +126,9 @@ public class LetterTileDrawable extends Drawable {
   private String displayName;
 
   public LetterTileDrawable(final Resources res) {
-    colors = res.obtainTypedArray(R.array.letter_tile_colors);
+    night =
+        (res.getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+            == Configuration.UI_MODE_NIGHT_YES;
     spamColor = res.getColor(R.color.spam_contact_background, null);
     defaultColor = res.getColor(R.color.letter_tile_default_color, null);
     tileFontColor = res.getColor(R.color.letter_tile_font_color, null);
@@ -202,7 +210,8 @@ public class LetterTileDrawable extends Drawable {
     final int minDimension = Math.min(bounds.width(), bounds.height());
 
     if (isCircle) {
-      canvas.drawCircle(bounds.centerX(), bounds.centerY(), minDimension / 2, paint);
+      buildShape(bounds, minDimension / 2f);
+      canvas.drawPath(shapePath, paint);
     } else {
       canvas.drawRect(bounds, paint);
     }
@@ -213,17 +222,23 @@ public class LetterTileDrawable extends Drawable {
       firstChar[0] = letter;
 
       // Scale text by canvas bounds and user selected scaling factor
-      paint.setTextSize(scale * letterToTileRatio * minDimension);
-      paint.getTextBounds(firstChar, 0, 1, rect);
-      paint.setTypeface(Typeface.create("@*android:string/config_bodyFontFamily", Typeface.NORMAL));
-      paint.setColor(tileFontColor);
+      int count = 1;
+      if (second != 0) {
+        firstChar[1] = second;
+        count = 2;
+      }
+      paint.setTextSize(scale * letterToTileRatio * minDimension * (count == 2 ? 0.72f : 1f));
+      paint.getTextBounds(firstChar, 0, count, rect);
+      paint.setTypeface(Typeface.create("@*android:string/config_headlineFontFamily", Typeface.BOLD));
+      paint.setColor(
+          contactType == TYPE_PERSON || contactType == TYPE_DEFAULT
+              ? ink(seed, night)
+              : tileFontColor);
 
-      // Draw the letter in the canvas, vertically shifted up or down by the user-defined
-      // offset
       canvas.drawText(
           firstChar,
           0,
-          1,
+          count,
           bounds.centerX(),
           bounds.centerY() + offset * bounds.height() - rect.exactCenterY(),
           paint);
@@ -261,11 +276,52 @@ public class LetterTileDrawable extends Drawable {
       return defaultColor;
     }
 
-    // String.hashCode() implementation is not supposed to change across java versions, so
-    // this should guarantee the same email address always maps to the same color.
-    // The email should already have been normalized by the ContactRequest.
-    final int color = Math.abs(identifier.hashCode()) % colors.length();
-    return colors.getColor(color, defaultColor);
+    return tint(identifier, night);
+  }
+
+  public static float hue(@Nullable String seed) {
+    return Math.floorMod(seed == null ? 0 : seed.hashCode(), 360);
+  }
+
+  public static int tint(@Nullable String seed, boolean night) {
+    return Color.HSVToColor(
+        new float[] {hue(seed), night ? 0.45f : 0.34f, night ? 0.42f : 1f});
+  }
+
+  public static int ink(@Nullable String seed, boolean night) {
+    return Color.HSVToColor(
+        new float[] {hue(seed), night ? 0.16f : 0.9f, night ? 0.98f : 0.32f});
+  }
+
+  private void buildShape(Rect bounds, float radius) {
+    final int[] lobes = {9, 12, 4, 7, 0};
+    final float[] depth = {0.064f, 0.048f, 0.13f, 0.085f, 0f};
+    int kind = seed == null ? 4 : Math.floorMod(seed.hashCode() / 360, lobes.length);
+    shapePath.rewind();
+    if (lobes[kind] == 0) {
+      shapePath.addRoundRect(
+          bounds.centerX() - radius,
+          bounds.centerY() - radius,
+          bounds.centerX() + radius,
+          bounds.centerY() + radius,
+          radius * 0.7f,
+          radius * 0.7f,
+          Path.Direction.CW);
+      return;
+    }
+    for (int degree = 0; degree <= 360; degree += 4) {
+      double wave = Math.cos(lobes[kind] * Math.toRadians(degree));
+      double length = radius * (1 - depth[kind] + depth[kind] * wave);
+      double angle = Math.toRadians(degree - 90);
+      float x = (float) (bounds.centerX() + length * Math.cos(angle));
+      float y = (float) (bounds.centerY() + length * Math.sin(angle));
+      if (degree == 0) {
+        shapePath.moveTo(x, y);
+      } else {
+        shapePath.lineTo(x, y);
+      }
+    }
+    shapePath.close();
   }
 
   @Override
@@ -323,6 +379,7 @@ public class LetterTileDrawable extends Drawable {
 
   public LetterTileDrawable setLetter(Character letter) {
     this.letter = letter;
+    second = 0;
     return this;
   }
 
@@ -338,7 +395,16 @@ public class LetterTileDrawable extends Drawable {
     } else {
       letter = null;
     }
-    color = pickColor(identifier);
+    second = 0;
+    if (letter != null) {
+      int space = displayName.trim().lastIndexOf(' ');
+      String trimmed = displayName.trim();
+      if (space > 0 && Character.isLetter(trimmed.charAt(space + 1))) {
+        second = Character.toUpperCase(trimmed.charAt(space + 1));
+      }
+    }
+    seed = TextUtils.isEmpty(displayName) ? identifier : displayName;
+    color = pickColor(seed);
     return this;
   }
 

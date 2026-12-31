@@ -14,6 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.calldetails;
 
@@ -30,6 +34,7 @@ import android.widget.QuickContactBadge;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.dialer.R;
@@ -93,6 +98,9 @@ public class CallDetailsHeaderViewHolder extends RecyclerView.ViewHolder
         callDetailsHeaderListener::openAssistedDialingSettings);
 
     callbackButton.setOnClickListener(this);
+    wireChip(container, R.id.detail_chip_ringtone, R.id.call_details_menu_ringtone);
+    wireChip(container, R.id.detail_chip_note, R.id.call_details_menu_note);
+    wireChip(container, R.id.detail_chip_reminder, R.id.call_details_menu_reminder);
     callbackButton.setOnLongClickListener(this);
 
     this.number = number;
@@ -278,5 +286,15 @@ public class CallDetailsHeaderViewHolder extends RecyclerView.ViewHolder
         AssistedDialingNumberParseWorker worker,
         SuccessListener<Integer> onSuccess,
         FailureListener onFailure);
+  }
+
+  private static void wireChip(View container, int chip, int item) {
+    container
+        .findViewById(chip)
+        .setOnClickListener(
+            v -> {
+              Toolbar toolbar = v.getRootView().findViewById(R.id.toolbar);
+              toolbar.getMenu().performIdentifierAction(item, 0);
+            });
   }
 }

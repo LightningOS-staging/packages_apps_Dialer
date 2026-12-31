@@ -15,6 +15,10 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License
   -->
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -26,25 +30,26 @@
     android:paddingStart="@dimen/contact_container_padding_top_start"
     android:paddingEnd="@dimen/contact_container_padding_bottom_end"
     android:gravity="center_vertical"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:layout_marginStart="12dp"
+    android:layout_marginEnd="12dp"
+    android:background="@drawable/expressive_hero">
 
   <QuickContactBadge
       android:id="@+id/quick_contact_photo"
-      android:layout_width="@dimen/call_details_contact_photo_size"
-      android:layout_height="@dimen/call_details_contact_photo_size"
-      android:padding="@dimen/call_details_contact_photo_padding"
+      android:layout_width="108dp"
+      android:layout_height="108dp"
+      android:layout_centerHorizontal="true"
       android:focusable="true"
       android:forceDarkAllowed="false" />
 
   <LinearLayout
       android:id="@+id/contact_information"
-      android:layout_width="wrap_content"
+      android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_alignParentTop="true"
-      android:layout_toEndOf="@+id/quick_contact_photo"
-      android:layout_toStartOf="@+id/call_back_button"
-      android:gravity="center_vertical"
-      android:minHeight="@dimen/call_details_contact_photo_size"
+      android:layout_below="@+id/quick_contact_photo"
+      android:layout_marginTop="8dp"
+      android:gravity="center_horizontal"
       android:orientation="vertical">
 
     <com.android.dialer.widget.BidiTextView
@@ -52,43 +57,83 @@
         style="@style/Dialer.TextAppearance.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/photo_text_margin"/>
+        android:textSize="30sp"
+        android:textFontWeight="700"
+        android:fontFamily="@*android:string/config_headlineFontFamily"
+        android:textColor="@color/expressive_on_tertiary_container"/>
 
     <com.android.dialer.widget.BidiTextView
         android:id="@+id/phone_number"
         style="@style/Dialer.TextAppearance.Secondary.Ellipsize"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/photo_text_margin"/>
+        android:textColor="@color/expressive_on_tertiary_container"/>
 
     <TextView
         android:id="@+id/network"
         style="@style/Dialer.TextAppearance.Secondary.Ellipsize"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/photo_text_margin"
+        android:textColor="@color/expressive_on_tertiary_container"
         android:visibility="gone"/>
-
 
   </LinearLayout>
 
   <ImageView
       android:id="@+id/call_back_button"
-      android:layout_width="@dimen/call_back_button_size"
-      android:layout_height="@dimen/call_back_button_size"
-      android:layout_alignParentEnd="true"
-      android:background="?android:attr/selectableItemBackgroundBorderless"
+      android:layout_width="match_parent"
+      android:layout_height="56dp"
+      android:layout_below="@+id/contact_information"
+      android:layout_marginTop="12dp"
+      android:background="@drawable/expressive_primary_pill"
       android:contentDescription="@string/call"
+      android:foreground="?android:attr/selectableItemBackground"
       android:scaleType="center"
       android:src="@drawable/quantum_ic_call_vd_theme_24"
-      app:tint="?colorIcon" />
+      app:tint="@color/expressive_on_primary" />
 
+  <LinearLayout
+      android:id="@+id/detail_chips"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_below="@+id/call_back_button"
+      android:layout_marginTop="8dp"
+      android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/detail_chip_ringtone"
+        style="@style/ExpressiveCardButton"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/expressive_glass_pill"
+        android:text="@string/call_details_ringtone"
+        android:textColor="@color/expressive_on_surface"/>
+
+    <TextView
+        android:id="@+id/detail_chip_note"
+        style="@style/ExpressiveCardButton"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/expressive_glass_pill"
+        android:text="@string/call_note_action"
+        android:textColor="@color/expressive_on_surface"/>
+
+    <TextView
+        android:id="@+id/detail_chip_reminder"
+        style="@style/ExpressiveCardButton"
+        android:layout_marginStart="3dp"
+        android:layout_marginEnd="3dp"
+        android:background="@drawable/expressive_glass_pill"
+        android:text="@string/callback_reminder_action"
+        android:textColor="@color/expressive_on_surface"/>
+
+  </LinearLayout>
 
   <RelativeLayout
       android:id="@+id/assisted_dialing_container"
       android:layout_width="match_parent"
       android:layout_height="@dimen/ad_container_height"
-      android:layout_below="@+id/contact_information"
+      android:layout_below="@+id/detail_chips"
       android:background="?android:attr/selectableItemBackground"
       android:gravity="center_vertical">
 
