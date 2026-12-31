@@ -59,20 +59,15 @@ final class BottomNavItem extends LinearLayout {
   public void setSelected(boolean selected) {
     super.setSelected(selected);
     int color = getContext().getColor(selected
-            ? R.color.expressive_on_selected_container
-            : R.color.expressive_on_surface_variant);
+            ? R.color.expressive_on_primary
+            : R.color.expressive_on_primary_container);
     image.setImageResource(selected ? drawableResSelected : drawableRes);
     image.setImageTintList(ColorStateList.valueOf(color));
     text.setTextColor(color);
-    text.setVisibility(selected ? View.VISIBLE : View.GONE);
-    setBackgroundResource(selected ? R.drawable.expressive_selected_pill : 0);
-    int paddingStart = getResources().getDimensionPixelSize(selected
-            ? R.dimen.bottom_nav_item_selected_padding_start
-            : R.dimen.bottom_nav_item_padding);
-    int paddingEnd = getResources().getDimensionPixelSize(selected
-            ? R.dimen.bottom_nav_item_selected_padding_end
-            : R.dimen.bottom_nav_item_padding);
-    setPaddingRelative(paddingStart, 0, paddingEnd, 0);
+    setBackgroundResource(selected ? R.drawable.expressive_primary_pill : 0);
+    LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) getLayoutParams();
+    params.weight = selected ? 1.35f : 1f;
+    setLayoutParams(params);
   }
 
   void setup(@StringRes int stringRes, @DrawableRes int drawableRes,
