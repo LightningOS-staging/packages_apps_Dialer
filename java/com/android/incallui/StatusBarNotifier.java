@@ -1,6 +1,7 @@
 /*
  * Copyright (C) 2013 The Android Open Source Project
  * Copyright (C) 2023 The LineageOS Project
+ * SPDX-FileCopyrightText: 2026 LightningOS
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -351,6 +352,7 @@ public class StatusBarNotifier
         builder.setChannelId(NotificationChannelId.ONGOING_CALL);
         break;
       case NOTIFICATION_IN_CALL:
+        builder.setCategory(Notification.CATEGORY_CALL);
         publicBuilder.setColorized(true);
         builder.setChannelId(NotificationChannelId.ONGOING_CALL);
         builder.setRequestPromotedOngoing(true);
