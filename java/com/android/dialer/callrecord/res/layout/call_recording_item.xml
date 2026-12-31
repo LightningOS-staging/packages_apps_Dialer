@@ -26,7 +26,7 @@
     <com.android.dialer.widget.ExpressiveShapeLayout
         android:layout_width="48dp"
         android:layout_height="48dp"
-        app:expressiveShape="cookie">
+        app:expressiveShape="circle">
 
       <ImageView
           android:id="@+id/recording_play"

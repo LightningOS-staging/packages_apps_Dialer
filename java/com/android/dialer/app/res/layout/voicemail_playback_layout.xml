@@ -14,6 +14,10 @@
      See the License for the specific language governing permissions and
      limitations under the License.
 -->
+<!--
+     SPDX-FileCopyrightText: 2026 LightningOS
+     SPDX-License-Identifier: Apache-2.0
+-->
 
 <LinearLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
@@ -79,6 +83,7 @@
 
     <ImageButton
       android:id="@+id/playback_speakerphone"
+      android:background="@drawable/expressive_glass_pill"
       style="@style/VoicemailPlaybackLayoutButtonStyle"
       android:contentDescription="@string/description_playback_speakerphone"
       android:src="@drawable/quantum_ic_volume_down_vd_theme_24"
@@ -91,6 +96,9 @@
 
     <ImageButton
       android:id="@+id/playback_start_stop"
+      android:layout_width="96dp"
+      android:background="@drawable/expressive_primary_pill"
+      android:tint="@color/expressive_on_primary"
       style="@style/VoicemailPlaybackLayoutButtonStyle"
       android:contentDescription="@string/voicemail_play_start_pause"
       android:src="@drawable/quantum_ic_play_arrow_vd_theme_24"/>
@@ -121,6 +129,7 @@
 
     <ImageButton
       android:id="@+id/delete_voicemail"
+      android:background="@drawable/expressive_glass_pill"
       style="@style/VoicemailPlaybackLayoutButtonStyle"
       android:contentDescription="@string/call_log_trash_voicemail"
       android:src="@drawable/quantum_ic_delete_vd_theme_24"
