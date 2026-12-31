@@ -14,9 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.incallui;
 
+import android.text.TextUtils;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
@@ -46,6 +51,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.contacts.common.compat.CallCompat;
+import com.android.dialer.callended.CallEndedActivity;
 import com.android.dialer.R;
 import com.android.dialer.common.Assert;
 import com.android.dialer.common.LogUtil;
@@ -792,6 +798,7 @@ public class InCallPresenter implements CallList.Listener, AudioModeProvider.Aud
    */
   @Override
   public void onDisconnect(DialerCall call) {
+    boolean wasShowing = isShowingInCallUi();
     showDialogOrToastForDisconnectedCall(call);
 
     // We need to do the run the same code as onCallListChange.
@@ -811,6 +818,21 @@ public class InCallPresenter implements CallList.Listener, AudioModeProvider.Aud
         && !call.isVoiceMailNumber()) {
       PostCall.onCallDisconnected(context, call.getNumber(), call.getConnectTimeMillis());
     }
+
+    if (wasShowing && !callList.hasLiveCall() && wantsCallEndedScreen(call)) {
+      CallEndedActivity.start(context, call.getNumber(), call.getConnectTimeMillis());
+    }
+  }
+
+  private boolean wantsCallEndedScreen(DialerCall call) {
+    String number = call.getNumber();
+    return !TextUtils.isEmpty(number)
+        && !number.startsWith("*")
+        && !number.startsWith("#")
+        && !call.isEmergencyCall()
+        && !call.isVoiceMailNumber()
+        && !call.isConferenceCall()
+        && (!call.isIncoming() || call.getConnectTimeMillis() > 0);
   }
 
   private boolean isSecretCode(@Nullable String number) {
