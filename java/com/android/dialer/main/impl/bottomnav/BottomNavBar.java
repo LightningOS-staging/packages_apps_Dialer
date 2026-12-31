@@ -14,10 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.main.impl.bottomnav;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.transition.AutoTransition;
 import android.transition.TransitionManager;
 import android.util.AttributeSet;
@@ -27,6 +33,9 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 
 import com.android.dialer.R;
 import com.android.dialer.common.Assert;
@@ -67,8 +76,61 @@ public final class BottomNavBar extends LinearLayout {
   private View voicemailSpace;
   private @TabIndex int selectedTab;
 
+  private final Drawable pill;
+  private final FloatValueHolder pillLeft = new FloatValueHolder();
+  private final FloatValueHolder pillRight = new FloatValueHolder();
+  private final SpringAnimation leftSpring = pillSpring(pillLeft);
+  private final SpringAnimation rightSpring = pillSpring(pillRight);
+  private View pillTarget;
+
   public BottomNavBar(Context context, @Nullable AttributeSet attrs) {
     super(context, attrs);
+    pill = context.getDrawable(R.drawable.expressive_primary_pill);
+  }
+
+  private SpringAnimation pillSpring(FloatValueHolder holder) {
+    SpringAnimation animation = new SpringAnimation(holder);
+    animation.setSpring(new SpringForce().setStiffness(500f).setDampingRatio(0.75f));
+    animation.addUpdateListener((a, value, velocity) -> invalidate());
+    return animation;
+  }
+
+  @Override
+  protected void onLayout(boolean changed, int l, int t, int r, int b) {
+    super.onLayout(changed, l, t, r, b);
+    View previous = pillTarget;
+    pillTarget = null;
+    for (int i = 0; i < getChildCount(); i++) {
+      View child = getChildAt(i);
+      if (child.isSelected() && child.getVisibility() == VISIBLE) {
+        pillTarget = child;
+      }
+    }
+    if (pillTarget == null) {
+      return;
+    }
+    if (previous == null) {
+      leftSpring.cancel();
+      rightSpring.cancel();
+      pillLeft.setValue(pillTarget.getLeft());
+      pillRight.setValue(pillTarget.getRight());
+    } else {
+      leftSpring.animateToFinalPosition(pillTarget.getLeft());
+      rightSpring.animateToFinalPosition(pillTarget.getRight());
+    }
+  }
+
+  @Override
+  protected void dispatchDraw(Canvas canvas) {
+    if (pillTarget != null) {
+      float squash = (1 - pillTarget.getScaleX()) / 2;
+      float dx = (pillRight.getValue() - pillLeft.getValue()) * squash;
+      float dy = pillTarget.getHeight() * squash;
+      pill.setBounds(Math.round(pillLeft.getValue() + dx), Math.round(pillTarget.getTop() + dy),
+          Math.round(pillRight.getValue() - dx), Math.round(pillTarget.getBottom() - dy));
+      pill.draw(canvas);
+    }
+    super.dispatchDraw(canvas);
   }
 
   @Override

@@ -50,6 +50,9 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
@@ -103,6 +106,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.common.util.concurrent.ListenableFuture;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
@@ -992,6 +996,7 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
     private final TextView title;
 
     @TabIndex private int selectedTab = TabIndex.NONE;
+    private int shownPage = -1;
 
     private MainBottomNavBarBottomNavTabListener(
         TransactionSafeActivity activity,
@@ -1132,9 +1137,30 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
                 "Not added yet: " + fragment);
         transaction.add(R.id.fragment_container, fragment, tag);
       }
+      int page =
+          Arrays.asList(SPEED_DIAL_TAG, CALL_LOG_TAG, CONTACTS_TAG, VOICEMAIL_TAG).indexOf(tag);
+      if (shownPage != -1 && page != shownPage) {
+        boolean forward = page > shownPage;
+        transaction.runOnCommit(() -> slideInPage(forward));
+      }
+      shownPage = page;
       if (activity.isSafeToCommitTransactions()) {
         transaction.commit();
       }
+    }
+
+    private void slideInPage(boolean forward) {
+      View container = title.getRootView().findViewById(R.id.fragment_container);
+      float offset = 48 * container.getResources().getDisplayMetrics().density;
+      if (container.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) {
+        offset = -offset;
+      }
+      SpringAnimation animation =
+          new SpringAnimation(container, DynamicAnimation.TRANSLATION_X);
+      animation.setSpring(
+          new SpringForce(0).setStiffness(500f).setDampingRatio(SpringForce.DAMPING_RATIO_NO_BOUNCY));
+      animation.setStartValue(forward ? offset : -offset);
+      animation.start();
     }
 
     /**

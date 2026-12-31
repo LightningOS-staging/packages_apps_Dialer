@@ -14,13 +14,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License
  */
+/*
+ * SPDX-FileCopyrightText: 2026 LightningOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 package com.android.dialer.main.impl.bottomnav;
 
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.StateListAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -31,6 +40,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.annotation.StringRes;
 
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 import com.android.dialer.R;
 import com.android.dialer.common.Assert;
 
@@ -53,10 +65,45 @@ final class BottomNavItem extends LinearLayout {
     image = findViewById(R.id.bottom_nav_item_image);
     text = findViewById(R.id.bottom_nav_item_text);
     notificationBadge = findViewById(R.id.notification_badge);
+    StateListAnimator states = new StateListAnimator();
+    states.addState(new int[] {android.R.attr.state_pressed}, squash(0.9f));
+    states.addState(new int[0], squash(1f));
+    setStateListAnimator(states);
+  }
+
+  private ObjectAnimator squash(float to) {
+    ObjectAnimator animator =
+        ObjectAnimator.ofPropertyValuesHolder(
+            this,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, to),
+            PropertyValuesHolder.ofFloat(View.SCALE_Y, to));
+    animator.setDuration(to < 1 ? 100 : 300);
+    if (to == 1) {
+      animator.setInterpolator(new OvershootInterpolator(3));
+    }
+    animator.addUpdateListener(a -> ((View) getParent()).invalidate());
+    return animator;
+  }
+
+  private void pop() {
+    for (DynamicAnimation.ViewProperty property :
+        new DynamicAnimation.ViewProperty[] {
+          DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y
+        }) {
+      SpringAnimation spring = new SpringAnimation(image, property);
+      spring.setSpring(new SpringForce(1).setStiffness(400f).setDampingRatio(0.45f));
+      spring.setStartValue(0.5f);
+      spring.start();
+    }
+    text.setAlpha(0.3f);
+    text.animate().alpha(1).setDuration(250);
   }
 
   @Override
   public void setSelected(boolean selected) {
+    if (selected && !isSelected() && isLaidOut()) {
+      pop();
+    }
     super.setSelected(selected);
     int color = getContext().getColor(selected
             ? R.color.expressive_on_primary
@@ -64,7 +111,7 @@ final class BottomNavItem extends LinearLayout {
     image.setImageResource(selected ? drawableResSelected : drawableRes);
     image.setImageTintList(ColorStateList.valueOf(color));
     text.setTextColor(color);
-    setBackgroundResource(selected ? R.drawable.expressive_primary_pill : 0);
+    text.setTypeface(Typeface.create(text.getTypeface(), selected ? 800 : 500, false));
     LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) getLayoutParams();
     params.weight = selected ? 1.35f : 1f;
     setLayoutParams(params);
