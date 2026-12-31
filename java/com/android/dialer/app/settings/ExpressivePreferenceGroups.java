@@ -6,8 +6,10 @@
 package com.android.dialer.app.settings;
 
 import android.annotation.SuppressLint;
+import android.content.res.ColorStateList;
 import android.graphics.Rect;
 import android.view.View;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -66,6 +68,22 @@ final class ExpressivePreferenceGroups extends RecyclerView.ItemDecoration {
       view.setBackgroundResource(background);
       view.setTag(R.id.expressive_row_background, background);
       view.setClipToOutline(true);
+    }
+    ImageView icon = view.findViewById(android.R.id.icon);
+    if (icon != null) {
+      int section = 0;
+      for (int i = 1; i <= position; i++) {
+        if (isBreak(adapter.getItem(i))) {
+          section++;
+        }
+      }
+      int[] containers = {
+        R.color.expressive_tertiary_container,
+        R.color.expressive_primary_container,
+        R.color.expressive_secondary_container
+      };
+      icon.setBackgroundTintList(
+          ColorStateList.valueOf(view.getContext().getColor(containers[section % containers.length])));
     }
     outRect.top = first ? 0 : gap;
   }

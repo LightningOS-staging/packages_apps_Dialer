@@ -28,6 +28,13 @@
       android:title="@string/appearance_backdrop_motion"
       app:iconSpaceReserved="false"/>
 
+  <SwitchPreferenceCompat
+      android:defaultValue="true"
+      android:key="expressive_caller_colors"
+      android:summary="@string/appearance_caller_colors_summary"
+      android:title="@string/appearance_caller_colors"
+      app:iconSpaceReserved="false"/>
+
   <ListPreference
       android:defaultValue="pill"
       android:entries="@array/appearance_key_shape_entries"
