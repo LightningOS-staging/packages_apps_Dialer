@@ -11,10 +11,10 @@
     android:layout_marginStart="@dimen/expressive_screen_margin"
     android:layout_marginEnd="@dimen/expressive_screen_margin"
     android:layout_marginBottom="12dp"
-    android:background="@drawable/expressive_glass_surface_strong"
+    android:background="@drawable/expressive_hero"
     android:forceDarkAllowed="false"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:padding="18dp"
     android:visibility="gone">
 
   <LinearLayout
@@ -24,8 +24,8 @@
       android:orientation="horizontal">
 
     <com.android.dialer.widget.ExpressiveShapeLayout
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="62dp"
+        android:layout_height="62dp"
         app:expressiveShape="cookie">
 
       <ImageView
@@ -52,7 +52,7 @@
           android:letterSpacing="0.06"
           android:text="@string/missed_card_label"
           android:textAllCaps="true"
-          android:textColor="@color/expressive_error"
+          android:textColor="@color/expressive_on_tertiary_container"
           android:textSize="12sp"/>
 
       <TextView
@@ -62,9 +62,9 @@
           android:ellipsize="end"
           android:fontFamily="@*android:string/config_headlineFontFamily"
           android:maxLines="1"
-          android:textColor="@color/expressive_on_surface"
+          android:textColor="@color/expressive_on_tertiary_container"
           android:textFontWeight="700"
-          android:textSize="20sp"/>
+          android:textSize="22sp"/>
 
       <TextView
           android:id="@+id/call_log_missed_card_time"
@@ -72,7 +72,7 @@
           android:layout_height="wrap_content"
           android:ellipsize="end"
           android:maxLines="1"
-          android:textColor="@color/expressive_on_surface_variant"
+          android:textColor="@color/expressive_on_tertiary_container"
           android:textSize="13sp"/>
     </LinearLayout>
 
